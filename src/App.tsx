@@ -5,16 +5,18 @@ import { useAppData, useToday } from './data/useAppData'
 import type { AppData } from './lib/model'
 import { Bills } from './screens/Bills'
 import { Home } from './screens/Home'
+import { MyMoney } from './screens/MyMoney'
 
-type Tab = 'home' | 'bills'
+type Tab = 'home' | 'bills' | 'money'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'Today' },
   { id: 'bills', label: 'Bills' },
+  { id: 'money', label: 'Money' },
 ]
 
 /** The current tab lives in the URL hash (#bills), so back/forward and reload work. */
 function useTab(): [Tab, (t: Tab) => void] {
-  const read = (): Tab => (window.location.hash === '#bills' ? 'bills' : 'home')
+  const read = (): Tab => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'home'
   const [tab, setTab] = useState<Tab>(read)
   useEffect(() => {
     const onHash = () => setTab(read())
@@ -62,6 +64,8 @@ function App() {
           <Welcome onDemo={() => run(() => importData(JSON.stringify(demoData(today))))} />
         ) : tab === 'bills' ? (
           <Bills data={result.value} today={today} onResult={onResult} />
+        ) : tab === 'money' ? (
+          <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
           <>
             <Home data={result.value} today={today} />

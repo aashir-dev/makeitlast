@@ -150,6 +150,21 @@ export function receiveIncome(
   )
 }
 
+/**
+ * Adds new income. If it has already arrived and repeats, the next payment is
+ * added as expected too (e.g. salary paid today, monthly → next month expected).
+ */
+export function addIncome(income: Income): Promise<Result<void>> {
+  return attempt('save this income', () =>
+    db.transaction('rw', db.incomes, async () => {
+      if (income.status !== 'received') return void (await db.incomes.add(income))
+      const { received, next } = receiveIncomeRecord(income, income.amount, income.date)
+      await db.incomes.add(received)
+      if (next) await db.incomes.add(next)
+    }),
+  )
+}
+
 /** Deletes everything stored on this device. */
 export function clearAll(): Promise<Result<void>> {
   return attempt('clear your data', () =>

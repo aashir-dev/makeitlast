@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultSettings, type Bill, type Income } from '../lib/model'
 import {
+  addIncome,
   clearAll,
   db,
   deleteBill,
@@ -118,6 +119,32 @@ describe('receiveIncome', () => {
     const find = (status: Income['status']) => all.value.incomes.find((i) => i.status === status)
     expect(find('received')).toMatchObject({ amount: rub(19500), date: '2026-12-27' })
     expect(find('expected')).toMatchObject({ date: '2027-01-27' })
+  })
+})
+
+describe('addIncome', () => {
+  it('adds expected income as is', async () => {
+    await addIncome(stipend)
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value.incomes).toEqual([stipend])
+  })
+
+  it('adds the next expected payment for repeating income that already arrived', async () => {
+    await addIncome({ ...stipend, status: 'received', date: '2026-12-05' })
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value.incomes.map((i) => [i.status, i.date]).sort()).toEqual([
+      ['expected', '2027-01-05'],
+      ['received', '2026-12-05'],
+    ])
+  })
+
+  it('adds only the received record for one-time money', async () => {
+    await addIncome({ ...stipend, status: 'received', repeat: { kind: 'once' } })
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value.incomes).toHaveLength(1)
   })
 })
 
