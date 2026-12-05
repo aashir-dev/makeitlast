@@ -68,6 +68,14 @@ describe('billsToIcs', () => {
   })
 })
 
+describe('billsToIcs with an unsure date', () => {
+  it('says the date is a guess', () => {
+    const out = lines(billsToIcs([{ ...dorm, dateUnsure: true }], opts))
+    expect(out).toContain('SUMMARY:Dorm: 1\\,800 ₽ (date not sure)')
+    expect(out.find((l) => l.startsWith('DESCRIPTION:'))).toContain('The date is a guess')
+  })
+})
+
 describe('rrule', () => {
   it('repeats like the bill', () => {
     expect(rrule({ kind: 'yearly' }, '2026-12-10')).toBe('RRULE:FREQ=YEARLY')

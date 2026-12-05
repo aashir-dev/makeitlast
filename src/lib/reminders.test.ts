@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Bill } from './model'
-import { billReminders, dueText, repeatText, shortDate } from './reminders'
+import { billDate, billReminders, dueText, repeatText, shortDate, unsureBills } from './reminders'
 
 const bill = (id: string, dueDate: string, remindDaysBefore: Bill['remindDaysBefore'], paid = false): Bill => ({
   id,
@@ -69,5 +69,20 @@ describe('shortDate', () => {
   it('formats as day and short month', () => {
     expect(shortDate('2026-12-10')).toBe('10 Dec')
     expect(shortDate('2027-01-01')).toBe('1 Jan')
+  })
+})
+
+describe('bills with an unsure date', () => {
+  const today = '2026-12-05'
+  const unsure = { ...bill('dorm', '2026-12-12', 7), dateUnsure: true }
+
+  it('get no "due in N days" reminder, but are listed to check', () => {
+    expect(billReminders([unsure, bill('vpn', '2026-12-06', 3)], today).map((r) => r.bill.id)).toEqual(['vpn'])
+    expect(unsureBills([unsure, bill('vpn', '2026-12-06', 3), { ...unsure, id: 'paid', paid: true }])).toEqual([unsure])
+  })
+
+  it('show the date with a ~', () => {
+    expect(billDate('2026-12-12', true)).toBe('~12 Dec')
+    expect(billDate('2026-12-12', undefined)).toBe('12 Dec')
   })
 })

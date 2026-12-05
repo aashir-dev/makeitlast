@@ -9,16 +9,28 @@ export interface BillReminder {
 
 /**
  * Unpaid bills inside their reminder window, plus any overdue unpaid bill
- * (overdue bills show even without a reminder set). Soonest first.
+ * (overdue bills show even without a reminder set). Soonest first. Bills with
+ * an assumed date are left out: they get a "check the date" note instead
+ * (see unsureBills).
  */
 export function billReminders(bills: Bill[], today: ISODate): BillReminder[] {
   return bills
-    .filter((b) => !b.paid)
+    .filter((b) => !b.paid && !b.dateUnsure)
     .map((bill) => ({ bill, daysUntil: daysBetween(today, bill.dueDate) }))
     .filter(({ bill, daysUntil }) =>
       daysUntil < 0 || (bill.remindDaysBefore !== null && daysUntil <= bill.remindDaysBefore),
     )
     .sort((a, b) => a.daysUntil - b.daysUntil)
+}
+
+/** Unpaid bills whose due date the app assumed, soonest first. */
+export function unsureBills(bills: Bill[]): Bill[] {
+  return bills.filter((b) => !b.paid && b.dateUnsure).sort((a, b) => daysBetween(b.dueDate, a.dueDate))
+}
+
+/** "10 Dec", or "~10 Dec" when the date is a guess. */
+export function billDate(date: ISODate, unsure: boolean | undefined): string {
+  return `${unsure ? '~' : ''}${shortDate(date)}`
 }
 
 /** "due today", "due tomorrow", "due in 3 days", "was due 2 days ago". */

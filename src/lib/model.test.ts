@@ -62,6 +62,21 @@ describe('payBill', () => {
   })
 })
 
+describe('payBill with an unsure date', () => {
+  const unsure: Bill = { ...metro, dueDate: '2026-12-12', dateUnsure: true }
+
+  it('counts the next month from the day it was actually paid, and drops the mark', () => {
+    const { bill } = payBill(unsure, rub(900), rub(900), '2026-12-09')
+    expect(bill.dueDate).toBe('2027-01-09')
+    expect(bill.dateUnsure).toBeUndefined()
+  })
+
+  it('drops the mark from a paid one-time bill', () => {
+    const { bill } = payBill({ ...unsure, repeat: { kind: 'once' } }, rub(900), rub(900), '2026-12-09')
+    expect(bill).toMatchObject({ paid: true, dateUnsure: undefined })
+  })
+})
+
 describe('receiveIncome', () => {
   it('marks income received with the real amount and date, and expects the next one', () => {
     const { received, next } = receiveIncome(stipend, rub(19500), '2026-12-28')

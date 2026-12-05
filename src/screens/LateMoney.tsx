@@ -5,7 +5,7 @@ import type { ISODate } from '../lib/dates'
 import { LATE_WEEKS, latePlan, lateSummary, type LatePlan } from '../lib/lateMoney'
 import type { AppData } from '../lib/model'
 import { formatMoney } from '../lib/money'
-import { shortDate } from '../lib/reminders'
+import { billDate, shortDate } from '../lib/reminders'
 import { Button } from '../ui/fields'
 
 interface Props {
@@ -181,19 +181,21 @@ function BillGroups({ data, plan, money, onResult }: { data: AppData; plan: Late
   if (plan.mustPay.length + plan.canWait.length === 0) {
     return <p className="text-slate-600 dark:text-slate-400">No bills are due before {shortDate(plan.arrivesOn)}.</p>
   }
+  const unsureIds = new Set(data.bills.filter((b) => b.dateUnsure).map((b) => b.id))
   return (
     <section className="space-y-5">
-      <Group title="Must pay" total={plan.mustPayTotal} hint="A roof, health and staying reachable." items={plan.mustPay} money={money} action="Can wait" onMove={(id) => move(id, false)} />
-      <Group title="Can wait or cut" total={plan.canWaitTotal} hint="Pause, delay or ask to pay later." items={plan.canWait} money={money} action="Must pay" onMove={(id) => move(id, true)} />
+      <Group title="Must pay" total={plan.mustPayTotal} hint="A roof, health and staying reachable." items={plan.mustPay} unsureIds={unsureIds} money={money} action="Can wait" onMove={(id) => move(id, false)} />
+      <Group title="Can wait or cut" total={plan.canWaitTotal} hint="Pause, delay or ask to pay later." items={plan.canWait} unsureIds={unsureIds} money={money} action="Must pay" onMove={(id) => move(id, true)} />
     </section>
   )
 }
 
-function Group({ title, total, hint, items, money, action, onMove }: {
+function Group({ title, total, hint, items, unsureIds, money, action, onMove }: {
   title: string
   total: number
   hint: string
   items: BillOccurrence[]
+  unsureIds: Set<string>
   money: (m: number) => string
   action: string
   onMove: (billId: string) => void
@@ -219,7 +221,7 @@ function Group({ title, total, hint, items, money, action, onMove }: {
                 <span className="min-w-0">
                   <span className="block truncate">{b.name}</span>
                   <span className="text-sm text-slate-500 tabular-nums">
-                    {shortDate(b.dueDate)} · {money(b.amount)}
+                    {billDate(b.dueDate, unsureIds.has(b.billId))} · {money(b.amount)}
                   </span>
                 </span>
                 {first && (

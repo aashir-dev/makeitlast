@@ -77,7 +77,7 @@ function App() {
         ) : tab === 'money' ? (
           <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
-          <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} />
+          <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} onOpenBills={() => go('bills')} />
         )}
       </main>
 

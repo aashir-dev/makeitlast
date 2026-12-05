@@ -95,7 +95,7 @@ export function billsToIcs(bills: Bill[], { money, now }: IcsOptions): string {
   ]
 
   for (const bill of bills.filter((b) => !b.paid)) {
-    const title = `${bill.name}: ${money(bill.amount)}`
+    const title = `${bill.name}: ${money(bill.amount)}${bill.dateUnsure ? ' (date not sure)' : ''}`
     const rule = rrule(bill.repeat, bill.dueDate)
     lines.push(
       'BEGIN:VEVENT',
@@ -105,9 +105,10 @@ export function billsToIcs(bills: Bill[], { money, now }: IcsOptions): string {
       `DTEND;VALUE=DATE:${nextDay(bill.dueDate)}`,
       `SUMMARY:${escapeText(title)}`,
       `DESCRIPTION:${escapeText(
-        rule
+        (rule
           ? 'Bill from MakeItLast. The amount may change each time: check the app.'
-          : 'Bill from MakeItLast.',
+          : 'Bill from MakeItLast.') +
+          (bill.dateUnsure ? ' The date is a guess: find out the real date and update it in the app.' : ''),
       )}`,
       'TRANSP:TRANSPARENT',
     )

@@ -85,6 +85,21 @@ export function DateField(props: { label: string; value: string; onChange: (v: s
   )
 }
 
+/** A large, easy-to-tap checkbox row. */
+export function CheckField(props: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3 dark:bg-slate-900">
+      <input
+        type="checkbox"
+        className="size-5 shrink-0 accent-slate-900 dark:accent-white"
+        checked={props.checked}
+        onChange={(e) => props.onChange(e.target.checked)}
+      />
+      <span>{props.label}</span>
+    </label>
+  )
+}
+
 export function SelectField<T extends string>(props: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
   return (
     <Field label={props.label}>

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { deleteBill, payBill, saveBill, type Result } from '../data/db'
-import { billFromDraft, draftFromBill, emptyDraft, type BillDraft, type BillErrors } from '../lib/billForm'
+import { assumedDueDate, billFromDraft, draftFromBill, emptyDraft, type BillDraft, type BillErrors } from '../lib/billForm'
 import { daysBetween, type ISODate } from '../lib/dates'
 import { downloadFile } from '../lib/download'
 import { billsToIcs } from '../lib/ics'
-import { newId, type AppData, type Bill } from '../lib/model'
+import { newId, nextDueAfterPaying, toBudgetInput, type AppData, type Bill } from '../lib/model'
 import { formatMoney, formatNumber, parseMoney } from '../lib/money'
 import { dueText, repeatText, shortDate } from '../lib/reminders'
-import { nextOccurrence } from '../lib/budget'
-import { Button, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
+import { calculateBudget } from '../lib/budget'
+import { Button, CheckField, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
 
 type Open =
@@ -29,6 +29,9 @@ export function Bills({ data, today, onResult }: BillsProps) {
   const close = () => setOpen({ kind: 'none' })
   const currency = data.settings.currency
   const money = (minor: number) => formatMoney(minor, currency)
+
+  // Used when the student doesn't know a bill's due date.
+  const assumed = assumedDueDate(today, calculateBudget(toBudgetInput(data, today)).untilDate)
 
   const unpaid = data.bills.filter((b) => !b.paid)
   const paid = data.bills.filter((b) => b.paid)
@@ -101,11 +104,12 @@ export function Bills({ data, today, onResult }: BillsProps) {
             key={open.kind === 'edit' ? open.bill.id : 'new'}
             initial={open.kind === 'edit' ? draftFromBill(open.bill) : emptyDraft(today)}
             currency={currency}
+            assumedDate={open.kind === 'edit' && open.bill.dateUnsure ? open.bill.dueDate : assumed}
             onCancel={close}
             onDelete={open.kind === 'edit' ? () => setOpen({ kind: 'delete', bill: open.bill }) : undefined}
             onSave={async (d) => {
               const existing = open.kind === 'edit' ? open.bill : undefined
-              const r = billFromDraft(d, existing?.id ?? newId(), existing)
+              const r = billFromDraft(d, existing?.id ?? newId(), existing, assumed)
               if (r.errors) return r.errors
               const saved = await saveBill(r.bill)
               onResult(saved)
@@ -119,6 +123,7 @@ export function Bills({ data, today, onResult }: BillsProps) {
         {open.kind === 'pay' && (
           <PayForm
             bill={open.bill}
+            today={today}
             currency={currency}
             onCancel={close}
             onPay={async (paidAmount, nextAmount) => {
@@ -169,9 +174,13 @@ function BillRow({ bill, today, money, onPay, onEdit }: { bill: Bill; today: ISO
           <span className="shrink-0 text-lg font-semibold tabular-nums">{money(bill.amount)}</span>
         </div>
         <p className="mt-1 text-sm text-slate-500">
-          <span className={soon ? 'font-medium text-amber-700 dark:text-amber-300' : ''}>
-            {shortDate(bill.dueDate)}, {dueText(days)}
-          </span>{' '}
+          {bill.dateUnsure ? (
+            <span className="font-medium text-sky-800 dark:text-sky-300">~{shortDate(bill.dueDate)}, date not sure</span>
+          ) : (
+            <span className={soon ? 'font-medium text-amber-700 dark:text-amber-300' : ''}>
+              {shortDate(bill.dueDate)}, {dueText(days)}
+            </span>
+          )}{' '}
           · {repeatText(bill.repeat)}
           {bill.remindDaysBefore !== null && ` · remind ${bill.remindDaysBefore} ${bill.remindDaysBefore === 1 ? 'day' : 'days'} before`}
         </p>
@@ -183,9 +192,10 @@ function BillRow({ bill, today, money, onPay, onEdit }: { bill: Bill; today: ISO
   )
 }
 
-function BillForm({ initial, currency, onSave, onCancel, onDelete }: {
+function BillForm({ initial, currency, assumedDate, onSave, onCancel, onDelete }: {
   initial: BillDraft
   currency: string
+  assumedDate: ISODate
   onSave: (d: BillDraft) => Promise<BillErrors | void>
   onCancel: () => void
   onDelete?: () => void
@@ -204,7 +214,14 @@ function BillForm({ initial, currency, onSave, onCancel, onDelete }: {
     >
       <TextField label="Name" value={draft.name} onChange={set('name')} error={errors.name} placeholder="Dorm, Metro pass, Mobile…" autoFocus={!initial.name} />
       <MoneyField label="Amount" value={draft.amount} onChange={set('amount')} currency={currency} error={errors.amount} hint="If it changes every month, enter the next amount. You can adjust it when you pay." />
-      <DateField label="Next due date" value={draft.dueDate} onChange={set('dueDate')} error={errors.dueDate} />
+      {!draft.dateUnsure && <DateField label="Next due date" value={draft.dueDate} onChange={set('dueDate')} error={errors.dueDate} />}
+      <CheckField label="I'm not sure of the date" checked={draft.dateUnsure} onChange={set('dateUnsure')} />
+      {draft.dateUnsure && (
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          We'll count it as due around <span className="font-semibold">{shortDate(assumedDate)}</span>, so the money is set
+          aside before your next income. Set the real date when you find out.
+        </p>
+      )}
       <SelectField
         label="Repeats"
         value={draft.repeat}
@@ -243,12 +260,12 @@ function BillForm({ initial, currency, onSave, onCancel, onDelete }: {
   )
 }
 
-function PayForm({ bill, currency, onPay, onCancel }: { bill: Bill; currency: string; onPay: (paid: number, next: number) => Promise<void>; onCancel: () => void }) {
+function PayForm({ bill, today, currency, onPay, onCancel }: { bill: Bill; today: ISODate; currency: string; onPay: (paid: number, next: number) => Promise<void>; onCancel: () => void }) {
   const initial = formatNumber(bill.amount).replace(/,/g, '')
   const [paidText, setPaidText] = useState(initial)
   const [nextText, setNextText] = useState<string | null>(null)
   const [error, setError] = useState<{ paid?: string; next?: string }>({})
-  const nextDate = nextOccurrence(bill.dueDate, bill.repeat, 1)
+  const nextDate = nextDueAfterPaying(bill, today)
 
   return (
     <form

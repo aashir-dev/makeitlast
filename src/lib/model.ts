@@ -38,6 +38,12 @@ export interface Bill extends BudgetBill {
    * guessed from the name (see isEssential in lateMoney.ts).
    */
   essential?: boolean
+  /**
+   * The student didn't know the due date, so the app picked one (see
+   * assumedDueDate in billForm.ts). Shown as "date not sure" until a real date
+   * is set or the bill is paid.
+   */
+  dateUnsure?: boolean
 }
 
 export type ExpenseCategory =
@@ -163,11 +169,20 @@ export function payBill(
     note: bill.name,
     billId: bill.id,
   }
-  const next = nextOccurrence(bill.dueDate, bill.repeat, 1)
+  const next = nextDueAfterPaying(bill, today)
   const updated: Bill = next
-    ? { ...bill, dueDate: next, amount: nextAmount, paid: false }
-    : { ...bill, paid: true }
+    ? { ...bill, dueDate: next, amount: nextAmount, paid: false, dateUnsure: undefined }
+    : { ...bill, paid: true, dateUnsure: undefined }
   return { bill: updated, expense }
+}
+
+/**
+ * The next due date after paying, or null for a one-time bill. If the date was
+ * a guess, the day it was actually paid is the real date, so repeats count from
+ * there: an unsure monthly bill paid on 9 Dec is next due on 9 Jan.
+ */
+export function nextDueAfterPaying(bill: Bill, today: ISODate): ISODate | null {
+  return nextOccurrence(bill.dateUnsure ? today : bill.dueDate, bill.repeat, 1)
 }
 
 /**

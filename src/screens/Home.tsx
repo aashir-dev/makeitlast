@@ -5,25 +5,26 @@ import { calculateBudget, LATE_INCOME_ASSUMED_DAYS, type BudgetResult } from '..
 import type { ISODate } from '../lib/dates'
 import { nextIncomeDate, toBudgetInput, type AppData } from '../lib/model'
 import { formatMoney } from '../lib/money'
-import { billReminders, dueText, shortDate } from '../lib/reminders'
+import { billDate, billReminders, dueText, shortDate, unsureBills } from '../lib/reminders'
 
 interface HomeProps {
   data: AppData
   today: ISODate
   onResult: (r: Result<unknown>) => void
   onOpenLate: () => void
+  onOpenBills: () => void
 }
 
-export function Home({ data, today, onResult, onOpenLate }: HomeProps) {
+export function Home({ data, today, onResult, onOpenLate, onOpenBills }: HomeProps) {
   const budget = calculateBudget(toBudgetInput(data, today))
   const money = (minor: number) => formatMoney(minor, data.settings.currency)
 
   return (
     <div className="space-y-6">
-      <Banners data={data} today={today} budget={budget} money={money} onOpenLate={onOpenLate} />
+      <Banners data={data} today={today} budget={budget} money={money} onOpenLate={onOpenLate} onOpenBills={onOpenBills} />
       <SafeToday budget={budget} money={money} />
       <QuickSpend data={data} today={today} onResult={onResult} />
-      <LeftAfterBills budget={budget} money={money} />
+      <LeftAfterBills budget={budget} money={money} unsureIds={new Set(unsureBills(data.bills).map((b) => b.id))} />
       {nextIncomeDate(data.incomes) && !budget.incomeLate && (
         <button
           type="button"
@@ -85,7 +86,7 @@ function SafeToday({ budget, money }: { budget: BudgetResult; money: Money }) {
   )
 }
 
-function LeftAfterBills({ budget, money }: { budget: BudgetResult; money: Money }) {
+function LeftAfterBills({ budget, money, unsureIds }: { budget: BudgetResult; money: Money; unsureIds: Set<string> }) {
   const { balance, leftAfterAllBills, timeline, untilDate } = budget
   return (
     <section aria-labelledby="after-bills" className="rounded-3xl border border-slate-200 p-6 dark:border-slate-800">
@@ -107,7 +108,8 @@ function LeftAfterBills({ budget, money }: { budget: BudgetResult; money: Money 
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{t.name}</p>
                 <p className="text-sm text-slate-500">
-                  {shortDate(t.dueDate)} · {money(t.amount)}
+                  {billDate(t.dueDate, unsureIds.has(t.billId))} · {money(t.amount)}
+                  {unsureIds.has(t.billId) && ' · date not sure'}
                 </p>
               </div>
               <p className="shrink-0 text-right">
@@ -132,9 +134,10 @@ interface BannersProps {
   budget: BudgetResult
   money: Money
   onOpenLate: () => void
+  onOpenBills: () => void
 }
 
-function Banners({ data, today, budget, money, onOpenLate }: BannersProps) {
+function Banners({ data, today, budget, money, onOpenLate, onOpenBills }: BannersProps) {
   const banners: ReactNode[] = []
   const expectedOn = nextIncomeDate(data.incomes)
 
@@ -188,6 +191,21 @@ function Banners({ data, today, budget, money, onOpenLate }: BannersProps) {
     banners.push(
       <Banner key={`bill-${bill.id}`} tone={daysUntil < 0 ? 'warn' : 'info'}>
         <span className="font-semibold">{bill.name}</span> {money(bill.amount)} is {dueText(daysUntil)}.
+      </Banner>,
+    )
+  }
+
+  const unsure = unsureBills(data.bills)
+  if (unsure.length > 0) {
+    const names = unsure.map((b) => b.name)
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+    banners.push(
+      <Banner key="unsure" tone="info" title={`When ${unsure.length === 1 ? 'is' : 'are'} ${list} due?`}>
+        You weren't sure of the date, so {unsure.length === 1 ? "it's" : "they're"} counted as due around{' '}
+        {shortDate(unsure[0].dueDate)} to keep the money aside. Set the real date when you find out.
+        <button type="button" onClick={onOpenBills} className="mt-3 block w-full rounded-xl bg-sky-100 py-2.5 font-semibold dark:bg-sky-900/60">
+          Set the date in Bills
+        </button>
       </Banner>,
     )
   }

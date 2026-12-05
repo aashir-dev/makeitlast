@@ -76,6 +76,11 @@ left_today = safe_today − expenses logged today
 3. **Bills**: add, edit, delete. Name, amount, due date, repeat (monthly,
    every N days, yearly, one-time), remind-me (1, 3 or 7 days before), paid tick.
    Ticking paid moves a repeating bill to its next due date.
+   - **Due date not known:** "I'm not sure of the date" assumes 7 days from today, or
+     the date the money must last until if sooner (so it's always set aside). The bill
+     is marked `dateUnsure`: shown as `~12 Dec, date not sure`, with a home banner
+     asking for the real date instead of a "due in N days" reminder. Paying it counts
+     repeats from the payment day and drops the mark.
    - **Amounts change month to month** (e.g. metro pass price). When ticking paid,
      let the user enter the amount actually paid and confirm or edit the next
      amount (prefilled with the last one). Nothing is hard-coded.
