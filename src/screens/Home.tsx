@@ -42,6 +42,13 @@ export function Home({ data, today, onResult, onOpenLate }: HomeProps) {
 
 type Money = (minor: number) => string
 
+/** Keeps the big number on one line on a phone: smaller text for longer amounts. */
+function bigNumberSize(text: string): string {
+  if (text.length <= 8) return 'text-6xl'
+  if (text.length <= 11) return 'text-5xl'
+  return 'text-4xl'
+}
+
 function SafeToday({ budget, money }: { budget: BudgetResult; money: Money }) {
   const { safeToday, spentToday, leftToday, daysLeft, untilDate, needsPeriod } = budget
   return (
@@ -49,7 +56,7 @@ function SafeToday({ budget, money }: { budget: BudgetResult; money: Money }) {
       <h2 id="safe-today" className="text-base font-medium text-slate-600 dark:text-slate-400">
         Safe to spend today
       </h2>
-      <p className="mt-2 text-6xl font-bold tracking-tight tabular-nums" data-testid="safe-today">
+      <p className={`mt-2 font-bold tracking-tight whitespace-nowrap tabular-nums ${bigNumberSize(money(safeToday))}`} data-testid="safe-today">
         {money(safeToday)}
       </p>
       {spentToday > 0 && (

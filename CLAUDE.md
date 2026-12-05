@@ -111,6 +111,11 @@ left_today = safe_today − expenses logged today
    Medicine (pharmacy, doctor visits) is a separate expense category for everyone.
 8. **Offline + backup**: export and import all data as a JSON file.
 
+**First-time setup** (`src/screens/Setup.tsx`): one page asking currency, money now,
+next income date (or "make it last N days"), daily food money and the medical
+question. Bills are added afterwards. Demo data stays available from there and
+from Settings → Start over.
+
 ## Not in version 1
 Roommate splitting, document/visa deadlines, Russian language, Telegram bot,
 push notifications, AI advice, bank sync.

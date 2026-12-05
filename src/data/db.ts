@@ -165,6 +165,30 @@ export function addIncome(income: Income): Promise<Result<void>> {
   )
 }
 
+/**
+ * Saves settings together with the medical-insurance bill and goal (and, during
+ * setup, the first income) in one transaction: all of it is saved, or none.
+ */
+export function saveSetup(change: {
+  settings: Settings
+  medical?: { billId: string; goalId: string; bill: Bill | null; goal: Goal | null }
+  incomes?: Income[]
+}): Promise<Result<void>> {
+  return attempt('save your settings', () =>
+    db.transaction('rw', [db.settings, db.bills, db.goals, db.incomes], async () => {
+      await db.settings.put({ ...change.settings, key: SETTINGS_KEY })
+      const m = change.medical
+      if (m) {
+        if (m.bill) await db.bills.put(m.bill)
+        else await db.bills.delete(m.billId)
+        if (m.goal) await db.goals.put(m.goal)
+        else await db.goals.delete(m.goalId)
+      }
+      for (const income of change.incomes ?? []) await db.incomes.put(income)
+    }),
+  )
+}
+
 /** Deletes everything stored on this device. */
 export function clearAll(): Promise<Result<void>> {
   return attempt('clear your data', () =>

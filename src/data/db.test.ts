@@ -16,6 +16,7 @@ import {
   saveBill,
   saveIncome,
   saveSettings,
+  saveSetup,
 } from './db'
 
 const today = '2026-12-05'
@@ -154,6 +155,32 @@ describe('storage errors', () => {
     vi.spyOn(db.bills, 'put').mockRejectedValueOnce(new Error('QuotaExceededError'))
     const r = await saveBill(dorm)
     expect(r).toEqual({ ok: false, error: "Couldn't save this bill. Your data on this device wasn't changed." })
+  })
+})
+
+describe('saveSetup', () => {
+  it('saves settings, the medical bill and goal, and incomes together', async () => {
+    const settings = { ...defaultSettings(today), onboarded: true, medicalCoverage: 'self' as const }
+    const bill = { ...dorm, id: 'medical-insurance', name: 'Medical insurance' }
+    const goal = { id: 'medical-insurance-goal', name: 'Medical insurance', target: rub(6000), saved: 0 }
+    await saveSetup({ settings, medical: { billId: bill.id, goalId: goal.id, bill, goal }, incomes: [stipend] })
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value.settings.onboarded).toBe(true)
+    expect(all.value.bills).toEqual([bill])
+    expect(all.value.goals).toEqual([goal])
+    expect(all.value.incomes).toEqual([stipend])
+  })
+
+  it('removes the medical bill and goal when coverage changes to covered', async () => {
+    await saveBill({ ...dorm, id: 'medical-insurance' })
+    await saveSetup({
+      settings: defaultSettings(today),
+      medical: { billId: 'medical-insurance', goalId: 'medical-insurance-goal', bill: null, goal: null },
+    })
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value.bills).toEqual([])
   })
 })
 

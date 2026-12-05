@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { clearAll, importData, type Result } from './data/db'
+import { importData, type Result } from './data/db'
 import { demoData } from './data/demo'
 import { useAppData, useToday } from './data/useAppData'
 import type { AppData } from './lib/model'
@@ -7,12 +7,15 @@ import { Bills } from './screens/Bills'
 import { Home } from './screens/Home'
 import { LateMoney } from './screens/LateMoney'
 import { MyMoney } from './screens/MyMoney'
+import { Settings } from './screens/Settings'
+import { Setup } from './screens/Setup'
 
-type Tab = 'home' | 'bills' | 'money' | 'late'
+type Tab = 'home' | 'bills' | 'money' | 'settings' | 'late'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'Today' },
   { id: 'bills', label: 'Bills' },
   { id: 'money', label: 'Money' },
+  { id: 'settings', label: 'Settings' },
 ]
 /** Screens reached by a link rather than the tab bar. */
 const ROUTES: Tab[] = [...TABS.map((t) => t.id), 'late']
@@ -64,24 +67,17 @@ function App() {
             {result.error} If you're in private browsing, try a normal window.
           </p>
         ) : !ready ? (
-          <Welcome onDemo={() => run(() => importData(JSON.stringify(demoData(today))))} />
+          <Setup today={today} onResult={onResult} onDemo={() => run(() => importData(JSON.stringify(demoData(today))))} />
         ) : tab === 'bills' ? (
           <Bills data={result.value} today={today} onResult={onResult} />
         ) : tab === 'late' ? (
           <LateMoney data={result.value} today={today} onResult={onResult} onBack={() => go('home')} />
+        ) : tab === 'settings' ? (
+          <Settings data={result.value} today={today} onResult={onResult} />
         ) : tab === 'money' ? (
           <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
-          <>
-            <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} />
-            <button
-              type="button"
-              onClick={() => run(clearAll)}
-              className="mt-10 w-full rounded-2xl py-3 text-sm text-slate-500 underline-offset-4 hover:underline"
-            >
-              Clear all data (temporary, moves to Settings later)
-            </button>
-          </>
+          <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} />
         )}
       </main>
 
@@ -118,26 +114,6 @@ function TabBar({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
 
 function isEmpty(data: AppData): boolean {
   return !data.settings.onboarded && data.incomes.length === 0 && data.bills.length === 0
-}
-
-function Welcome({ onDemo }: { onDemo: () => void }) {
-  return (
-    <section className="rounded-3xl bg-slate-100 p-6 dark:bg-slate-900">
-      <h2 className="text-2xl font-semibold">How much can I safely spend today?</h2>
-      <p className="mt-3 text-slate-600 dark:text-slate-400">
-        MakeItLast works it out from your money, your bills and your next income. Everything stays on this
-        device: no account, no bank connection.
-      </p>
-      <button
-        type="button"
-        onClick={onDemo}
-        className="mt-6 w-full rounded-2xl bg-slate-900 py-4 text-lg font-semibold text-white active:scale-[0.99] dark:bg-white dark:text-slate-900"
-      >
-        Try it with demo data
-      </button>
-      <p className="mt-3 text-center text-sm text-slate-500">Setting up your own money comes in a later step.</p>
-    </section>
-  )
 }
 
 export default App
