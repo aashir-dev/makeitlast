@@ -205,6 +205,26 @@ describe('calculateBudget: expenses', () => {
     expect(after.balance).toBe(rub(24700))
   })
 
+  it('does not count paying a bill early as spending today', () => {
+    // Metro pass (900, due 16 Dec) paid today at 906 and moved to January
+    const bills = sampleBills.filter((b) => b.id !== 'metro')
+    const r = calculateBudget(
+      input({ bills, expenses: [{ amount: rub(906), date: '2026-12-05', billId: 'metro' }] }),
+    )
+    expect(r.spentToday).toBe(0)
+    expect(r.balance).toBe(rub(24094))
+    // (24,094 − 2,750 remaining bills) / 22 = 970.18 ₽: down slightly, since it cost 6 ₽ more
+    expect(r.spendable).toBe(rub(21344))
+    expect(r.safeToday).toBe(97018)
+    expect(r.leftToday).toBe(97018)
+  })
+
+  it('ignores future-dated everyday spending until that day', () => {
+    const r = calculateBudget(input({ expenses: [{ amount: rub(500), date: '2026-12-09' }] }))
+    expect(r.spentToday).toBe(0)
+    expect(r.spendable).toBe(rub(21350))
+  })
+
   it('goes negative on left today when overspending, and spreads it from tomorrow', () => {
     const today = calculateBudget(input({ expenses: [{ amount: rub(2000), date: '2026-12-05' }] }))
     expect(today.leftToday).toBeLessThan(0)

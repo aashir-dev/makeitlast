@@ -1,0 +1,289 @@
+import { useState } from 'react'
+import { deleteBill, payBill, saveBill, type Result } from '../data/db'
+import { billFromDraft, draftFromBill, emptyDraft, type BillDraft, type BillErrors } from '../lib/billForm'
+import { daysBetween, type ISODate } from '../lib/dates'
+import { downloadFile } from '../lib/download'
+import { billsToIcs } from '../lib/ics'
+import { newId, type AppData, type Bill } from '../lib/model'
+import { formatMoney, formatNumber, parseMoney } from '../lib/money'
+import { dueText, repeatText, shortDate } from '../lib/reminders'
+import { nextOccurrence } from '../lib/budget'
+import { Button, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
+import { Sheet } from '../ui/Sheet'
+
+type Open =
+  | { kind: 'none' }
+  | { kind: 'add' }
+  | { kind: 'edit'; bill: Bill }
+  | { kind: 'pay'; bill: Bill }
+  | { kind: 'delete'; bill: Bill }
+
+interface BillsProps {
+  data: AppData
+  today: ISODate
+  onResult: (r: Result<unknown>) => void
+}
+
+export function Bills({ data, today, onResult }: BillsProps) {
+  const [open, setOpen] = useState<Open>({ kind: 'none' })
+  const close = () => setOpen({ kind: 'none' })
+  const currency = data.settings.currency
+  const money = (minor: number) => formatMoney(minor, currency)
+
+  const unpaid = data.bills.filter((b) => !b.paid)
+  const paid = data.bills.filter((b) => b.paid)
+
+  const exportCalendar = () => {
+    downloadFile('makeitlast-bills.ics', billsToIcs(unpaid, { money, now: new Date() }), 'text/calendar')
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-2xl font-semibold">Bills</h2>
+        <Button onClick={() => setOpen({ kind: 'add' })}>Add bill</Button>
+      </div>
+
+      {unpaid.length === 0 ? (
+        <p className="rounded-3xl bg-slate-100 p-6 text-slate-600 dark:bg-slate-900 dark:text-slate-400">
+          No bills yet. Add things you pay regularly, like dorm, metro pass, mobile or VPN, so they're
+          set aside before your daily amount.
+        </p>
+      ) : (
+        <ul className="space-y-3">
+          {unpaid.map((bill) => (
+            <BillRow
+              key={bill.id}
+              bill={bill}
+              today={today}
+              money={money}
+              onPay={() => setOpen({ kind: 'pay', bill })}
+              onEdit={() => setOpen({ kind: 'edit', bill })}
+            />
+          ))}
+        </ul>
+      )}
+
+      {unpaid.length > 0 && (
+        <section className="rounded-3xl border border-slate-200 p-5 dark:border-slate-800">
+          <h3 className="font-semibold">Get reminders in your calendar</h3>
+          <p className="mt-1 text-slate-600 dark:text-slate-400">
+            Downloads a calendar file with your bills and their reminders. Open it to add them to Google
+            or Apple Calendar, which will notify you. Download again after you change bills.
+          </p>
+          <Button variant="secondary" className="mt-4 w-full" onClick={exportCalendar}>
+            Export bills to calendar
+          </Button>
+        </section>
+      )}
+
+      {paid.length > 0 && (
+        <section>
+          <h3 className="mb-3 font-semibold text-slate-600 dark:text-slate-400">Paid one-time bills</h3>
+          <ul className="space-y-2">
+            {paid.map((bill) => (
+              <li key={bill.id} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-900/50">
+                <span className="min-w-0 truncate text-slate-600 dark:text-slate-400">
+                  {bill.name} · {money(bill.amount)} · {shortDate(bill.dueDate)}
+                </span>
+                <Button variant="quiet" className="shrink-0 px-2 py-1 text-sm" onClick={() => setOpen({ kind: 'delete', bill })}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Sheet open={open.kind === 'add' || open.kind === 'edit'} title={open.kind === 'edit' ? 'Edit bill' : 'Add a bill'} onClose={close}>
+        {(open.kind === 'add' || open.kind === 'edit') && (
+          <BillForm
+            key={open.kind === 'edit' ? open.bill.id : 'new'}
+            initial={open.kind === 'edit' ? draftFromBill(open.bill) : emptyDraft(today)}
+            currency={currency}
+            onCancel={close}
+            onDelete={open.kind === 'edit' ? () => setOpen({ kind: 'delete', bill: open.bill }) : undefined}
+            onSave={async (d) => {
+              const existing = open.kind === 'edit' ? open.bill : undefined
+              const r = billFromDraft(d, existing?.id ?? newId(), existing)
+              if (r.errors) return r.errors
+              const saved = await saveBill(r.bill)
+              onResult(saved)
+              if (saved.ok) close()
+            }}
+          />
+        )}
+      </Sheet>
+
+      <Sheet open={open.kind === 'pay'} title={open.kind === 'pay' ? `Pay ${open.bill.name}` : ''} onClose={close}>
+        {open.kind === 'pay' && (
+          <PayForm
+            bill={open.bill}
+            currency={currency}
+            onCancel={close}
+            onPay={async (paidAmount, nextAmount) => {
+              const r = await payBill(open.bill.id, paidAmount, nextAmount, today)
+              onResult(r)
+              if (r.ok) close()
+            }}
+          />
+        )}
+      </Sheet>
+
+      <Sheet open={open.kind === 'delete'} title="Delete this bill?" onClose={close}>
+        {open.kind === 'delete' && (
+          <>
+            <p className="text-slate-600 dark:text-slate-400">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">{open.bill.name}</span> will be
+              removed. Payments you already made stay in your spending history.
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <Button variant="secondary" onClick={close}>
+                Keep it
+              </Button>
+              <Button
+                onClick={async () => {
+                  const r = await deleteBill(open.bill.id)
+                  onResult(r)
+                  if (r.ok) close()
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+          </>
+        )}
+      </Sheet>
+    </div>
+  )
+}
+
+function BillRow({ bill, today, money, onPay, onEdit }: { bill: Bill; today: ISODate; money: (m: number) => string; onPay: () => void; onEdit: () => void }) {
+  const days = daysBetween(today, bill.dueDate)
+  const soon = days < 0 || (bill.remindDaysBefore !== null && days <= bill.remindDaysBefore)
+  return (
+    <li className="rounded-3xl border border-slate-200 p-4 dark:border-slate-800">
+      <button type="button" onClick={onEdit} className="block w-full text-left" aria-label={`Edit ${bill.name}`}>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 truncate text-lg font-semibold">{bill.name}</span>
+          <span className="shrink-0 text-lg font-semibold tabular-nums">{money(bill.amount)}</span>
+        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          <span className={soon ? 'font-medium text-amber-700 dark:text-amber-300' : ''}>
+            {shortDate(bill.dueDate)}, {dueText(days)}
+          </span>{' '}
+          · {repeatText(bill.repeat)}
+          {bill.remindDaysBefore !== null && ` · remind ${bill.remindDaysBefore} ${bill.remindDaysBefore === 1 ? 'day' : 'days'} before`}
+        </p>
+      </button>
+      <Button variant="secondary" className="mt-3 w-full" onClick={onPay}>
+        Mark as paid
+      </Button>
+    </li>
+  )
+}
+
+function BillForm({ initial, currency, onSave, onCancel, onDelete }: {
+  initial: BillDraft
+  currency: string
+  onSave: (d: BillDraft) => Promise<BillErrors | void>
+  onCancel: () => void
+  onDelete?: () => void
+}) {
+  const [draft, setDraft] = useState(initial)
+  const [errors, setErrors] = useState<BillErrors>({})
+  const set = <K extends keyof BillDraft>(key: K) => (value: BillDraft[K]) => setDraft((d) => ({ ...d, [key]: value }))
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setErrors((await onSave(draft)) ?? {})
+      }}
+    >
+      <TextField label="Name" value={draft.name} onChange={set('name')} error={errors.name} placeholder="Dorm, Metro pass, Mobile…" autoFocus={!initial.name} />
+      <MoneyField label="Amount" value={draft.amount} onChange={set('amount')} currency={currency} error={errors.amount} hint="If it changes every month, enter the next amount. You can adjust it when you pay." />
+      <DateField label="Next due date" value={draft.dueDate} onChange={set('dueDate')} error={errors.dueDate} />
+      <SelectField
+        label="Repeats"
+        value={draft.repeat}
+        onChange={set('repeat')}
+        options={[
+          { value: 'monthly', label: 'Every month' },
+          { value: 'everyNDays', label: 'Every few days' },
+          { value: 'yearly', label: 'Every year' },
+          { value: 'once', label: 'One time' },
+        ]}
+      />
+      {draft.repeat === 'everyNDays' && <NumberField label="Every how many days?" value={draft.everyDays} onChange={set('everyDays')} error={errors.everyDays} />}
+      <SelectField
+        label="Remind me"
+        value={draft.remind}
+        onChange={set('remind')}
+        options={[
+          { value: '1', label: '1 day before' },
+          { value: '3', label: '3 days before' },
+          { value: '7', label: '7 days before' },
+          { value: 'none', label: "Don't remind me" },
+        ]}
+      />
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">Save</Button>
+      </div>
+      {onDelete && (
+        <Button variant="quiet" className="w-full" onClick={onDelete}>
+          Delete this bill
+        </Button>
+      )}
+    </form>
+  )
+}
+
+function PayForm({ bill, currency, onPay, onCancel }: { bill: Bill; currency: string; onPay: (paid: number, next: number) => Promise<void>; onCancel: () => void }) {
+  const initial = formatNumber(bill.amount).replace(/,/g, '')
+  const [paidText, setPaidText] = useState(initial)
+  const [nextText, setNextText] = useState<string | null>(null)
+  const [error, setError] = useState<{ paid?: string; next?: string }>({})
+  const nextDate = nextOccurrence(bill.dueDate, bill.repeat, 1)
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        const paid = parseMoney(paidText)
+        // Next amount follows what was paid unless the student changed it.
+        const next = nextText === null ? paid : parseMoney(nextText)
+        const errs = {
+          paid: paid === null ? 'Enter the amount you paid.' : undefined,
+          next: nextDate && (next === null || next === 0) ? 'Enter the next amount.' : undefined,
+        }
+        setError(errs)
+        if (errs.paid || errs.next) return
+        await onPay(paid!, next ?? paid!)
+      }}
+    >
+      <MoneyField label="Amount you paid" value={paidText} onChange={setPaidText} currency={currency} error={error.paid} hint="Change it if the price was different this time." autoFocus />
+      {nextDate && (
+        <MoneyField
+          label={`Next payment, due ${shortDate(nextDate)}`}
+          value={nextText ?? paidText}
+          onChange={setNextText}
+          currency={currency}
+          error={error.next}
+        />
+      )}
+      {!nextDate && <p className="text-slate-600 dark:text-slate-400">This is a one-time bill, so it will move to “Paid”.</p>}
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <Button variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">Mark as paid</Button>
+      </div>
+    </form>
+  )
+}

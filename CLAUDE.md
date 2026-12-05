@@ -56,6 +56,10 @@ left_today = safe_today − expenses logged today
 - **Expenses:** `safe_today` is fixed for the day (based on the start-of-day balance).
   Logging spending lowers `left_today`, not `safe_today`. Tomorrow recalculates, so
   overspending today spreads across the remaining days automatically.
+- **Bill payments** are saved as expenses (category `bills`, with `billId`) but are
+  **not** "spent today": that money was already set aside, so a payment leaves the
+  balance at once and the bill leaves the bills list. Paying early doesn't change
+  `safe_today` except by any difference in the amount.
 - If there is no next income date, the user picks a "make it last N days" period.
 - **Food minimum:** user sets a daily food amount. If `safe_today` is below it,
   show a clear warning with options (cut other spending, ask for help, review bills).

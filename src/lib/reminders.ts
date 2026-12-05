@@ -30,6 +30,20 @@ export function dueText(daysUntil: number): string {
   return `was due ${-daysUntil} days ago`
 }
 
+/** "Every month", "Every 14 days", "Every year", "One time". */
+export function repeatText(repeat: Bill['repeat']): string {
+  switch (repeat.kind) {
+    case 'once':
+      return 'One time'
+    case 'monthly':
+      return 'Every month'
+    case 'yearly':
+      return 'Every year'
+    case 'everyNDays':
+      return repeat.days === 1 ? 'Every day' : `Every ${repeat.days} days`
+  }
+}
+
 /** "10 Dec" for a YYYY-MM-DD date. */
 export function shortDate(date: ISODate): string {
   const [y, m, d] = date.split('-').map(Number)

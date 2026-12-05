@@ -32,6 +32,11 @@ export interface Income {
 export interface Expense {
   amount: number
   date: ISODate
+  /**
+   * Set when this is a bill payment. Bill money was already set aside, so paying
+   * it doesn't count as today's spending: it leaves the balance straight away.
+   */
+  billId?: string
 }
 
 export interface BudgetInput {
@@ -188,10 +193,13 @@ export function calculateBudget(input: BudgetInput): BudgetResult {
   const { today } = input
 
   const received = sum(input.incomes.filter((i) => i.status === 'received').map((i) => i.amount))
-  const spentBeforeToday = sum(
-    input.expenses.filter((e) => daysBetween(e.date, today) > 0).map((e) => e.amount),
+  // Today's everyday spending is kept out of the start-of-day balance so safe_today
+  // stays fixed. Bill payments are not everyday spending and always count at once.
+  const isTodaysSpending = (e: Expense) => !e.billId && daysBetween(e.date, today) <= 0
+  const spentBeforeToday = sum(input.expenses.filter((e) => !isTodaysSpending(e)).map((e) => e.amount))
+  const spentToday = sum(
+    input.expenses.filter((e) => !e.billId && e.date === today).map((e) => e.amount),
   )
-  const spentToday = sum(input.expenses.filter((e) => e.date === today).map((e) => e.amount))
   const allSpent = sum(input.expenses.map((e) => e.amount))
 
   const startOfDayBalance = input.startingBalance + received - spentBeforeToday

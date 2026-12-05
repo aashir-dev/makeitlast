@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Bill } from './model'
-import { billReminders, dueText, shortDate } from './reminders'
+import { billReminders, dueText, repeatText, shortDate } from './reminders'
 
 const bill = (id: string, dueDate: string, remindDaysBefore: Bill['remindDaysBefore'], paid = false): Bill => ({
   id,
@@ -50,6 +50,18 @@ describe('dueText', () => {
     [-4, 'was due 4 days ago'],
   ])('%i → %s', (days, text) => {
     expect(dueText(days)).toBe(text)
+  })
+})
+
+describe('repeatText', () => {
+  it.each([
+    [{ kind: 'once' }, 'One time'],
+    [{ kind: 'monthly' }, 'Every month'],
+    [{ kind: 'yearly' }, 'Every year'],
+    [{ kind: 'everyNDays', days: 1 }, 'Every day'],
+    [{ kind: 'everyNDays', days: 14 }, 'Every 14 days'],
+  ] as const)('%o → %s', (repeat, text) => {
+    expect(repeatText(repeat)).toBe(text)
   })
 })
 
