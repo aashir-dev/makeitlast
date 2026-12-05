@@ -1,0 +1,187 @@
+/**
+ * On-device storage in IndexedDB, via Dexie. Nothing leaves the device.
+ *
+ * Every function catches storage errors (private browsing, storage full, browser
+ * blocked IndexedDB) and returns a Result instead of throwing, so the UI can show
+ * a calm message rather than crash.
+ */
+
+import Dexie, { type EntityTable } from 'dexie'
+import {
+  defaultSettings,
+  isAppData,
+  payBill as payBillRecord,
+  receiveIncome as receiveIncomeRecord,
+  type AppData,
+  type Bill,
+  type Expense,
+  type Goal,
+  type Income,
+  type Settings,
+} from '../lib/model'
+import type { ISODate } from '../lib/dates'
+
+export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
+
+const SETTINGS_KEY = 'main'
+
+interface SettingsRow extends Settings {
+  key: string
+}
+
+class MakeItLastDB extends Dexie {
+  incomes!: EntityTable<Income, 'id'>
+  bills!: EntityTable<Bill, 'id'>
+  expenses!: EntityTable<Expense, 'id'>
+  goals!: EntityTable<Goal, 'id'>
+  settings!: EntityTable<SettingsRow, 'key'>
+
+  constructor(name = 'makeitlast') {
+    super(name)
+    // Only indexed fields are listed; every other field is still stored.
+    this.version(1).stores({
+      incomes: 'id, date, status',
+      bills: 'id, dueDate',
+      expenses: 'id, date, billId',
+      goals: 'id',
+      settings: 'key',
+    })
+  }
+}
+
+export let db = new MakeItLastDB()
+
+/** For tests: use a fresh, separately named database. */
+export function openDatabase(name: string): void {
+  db = new MakeItLastDB(name)
+}
+
+async function attempt<T>(what: string, run: () => Promise<T>): Promise<Result<T>> {
+  try {
+    return { ok: true, value: await run() }
+  } catch (e) {
+    console.error(`Storage error while trying to ${what}:`, e)
+    return { ok: false, error: `Couldn't ${what}. Your data on this device wasn't changed.` }
+  }
+}
+
+function stripKey({ key: _key, ...settings }: SettingsRow): Settings {
+  return settings
+}
+
+// ---- Reading -------------------------------------------------------------
+
+export function loadSettings(today: ISODate): Promise<Result<Settings>> {
+  return attempt('load your settings', async () => {
+    const row = await db.settings.get(SETTINGS_KEY)
+    return row ? stripKey(row) : defaultSettings(today)
+  })
+}
+
+export function loadAll(today: ISODate): Promise<Result<AppData>> {
+  return attempt('load your data', () =>
+    db.transaction('r', [db.settings, db.incomes, db.bills, db.expenses, db.goals], async () => {
+      const row = await db.settings.get(SETTINGS_KEY)
+      return {
+        settings: row ? stripKey(row) : defaultSettings(today),
+        incomes: await db.incomes.toArray(),
+        bills: await db.bills.orderBy('dueDate').toArray(),
+        expenses: await db.expenses.orderBy('date').toArray(),
+        goals: await db.goals.toArray(),
+      }
+    }),
+  )
+}
+
+// ---- Saving and deleting -------------------------------------------------
+
+export function saveSettings(settings: Settings): Promise<Result<void>> {
+  return attempt('save your settings', async () => {
+    await db.settings.put({ ...settings, key: SETTINGS_KEY })
+  })
+}
+
+export const saveIncome = (x: Income) => attempt('save this income', async () => void (await db.incomes.put(x)))
+export const saveBill = (x: Bill) => attempt('save this bill', async () => void (await db.bills.put(x)))
+export const saveExpense = (x: Expense) => attempt('save this expense', async () => void (await db.expenses.put(x)))
+export const saveGoal = (x: Goal) => attempt('save this goal', async () => void (await db.goals.put(x)))
+
+export const deleteIncome = (id: string) => attempt('delete this income', () => db.incomes.delete(id))
+export const deleteBill = (id: string) => attempt('delete this bill', () => db.bills.delete(id))
+export const deleteExpense = (id: string) => attempt('delete this expense', () => db.expenses.delete(id))
+export const deleteGoal = (id: string) => attempt('delete this goal', () => db.goals.delete(id))
+
+// ---- Actions that change several things at once --------------------------
+
+/** Records the payment as an expense and moves the bill on, in one transaction. */
+export function payBill(
+  billId: string,
+  paidAmount: number,
+  nextAmount: number,
+  today: ISODate,
+): Promise<Result<Bill>> {
+  return attempt('mark this bill as paid', () =>
+    db.transaction('rw', [db.bills, db.expenses], async () => {
+      const bill = await db.bills.get(billId)
+      if (!bill) throw new Error(`Bill ${billId} not found`)
+      const { bill: updated, expense } = payBillRecord(bill, paidAmount, nextAmount, today)
+      await db.bills.put(updated)
+      await db.expenses.add(expense)
+      return updated
+    }),
+  )
+}
+
+/** Marks income received and adds the next expected one if it repeats. */
+export function receiveIncome(
+  incomeId: string,
+  actualAmount: number,
+  today: ISODate,
+): Promise<Result<Income>> {
+  return attempt('mark this income as received', () =>
+    db.transaction('rw', db.incomes, async () => {
+      const income = await db.incomes.get(incomeId)
+      if (!income) throw new Error(`Income ${incomeId} not found`)
+      const { received, next } = receiveIncomeRecord(income, actualAmount, today)
+      await db.incomes.put(received)
+      if (next) await db.incomes.add(next)
+      return received
+    }),
+  )
+}
+
+// ---- Backup --------------------------------------------------------------
+
+export async function exportData(today: ISODate): Promise<Result<string>> {
+  const all = await loadAll(today)
+  if (!all.ok) return all
+  return { ok: true, value: JSON.stringify({ app: 'makeitlast', version: 1, ...all.value }, null, 2) }
+}
+
+/** Replaces everything on this device with the backup. All or nothing. */
+export async function importData(json: string): Promise<Result<void>> {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    return { ok: false, error: "This file isn't a MakeItLast backup." }
+  }
+  if (!isAppData(parsed)) return { ok: false, error: "This file isn't a MakeItLast backup." }
+  const data = parsed
+  return attempt('restore the backup', () =>
+    db.transaction('rw', [db.settings, db.incomes, db.bills, db.expenses, db.goals], async () => {
+      await Promise.all([
+        db.settings.clear(),
+        db.incomes.clear(),
+        db.bills.clear(),
+        db.expenses.clear(),
+        db.goals.clear(),
+      ])
+      await db.settings.put({ ...data.settings, key: SETTINGS_KEY })
+      await db.incomes.bulkAdd(data.incomes)
+      await db.bills.bulkAdd(data.bills)
+      await db.expenses.bulkAdd(data.expenses)
+      await db.goals.bulkAdd(data.goals)
+    }),
+  )
+}

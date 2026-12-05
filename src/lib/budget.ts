@@ -140,7 +140,11 @@ export function daysLeft(today: ISODate, until: ISODate | null): number {
   return Math.max(1, daysBetween(today, until))
 }
 
-function nextOccurrence(dueDate: ISODate, repeat: Repeat, step: number): ISODate | null {
+/**
+ * The `step`-th occurrence of a repeating date (step 0 is `dueDate` itself),
+ * or null when a one-time item has no further occurrence.
+ */
+export function nextOccurrence(dueDate: ISODate, repeat: Repeat, step: number): ISODate | null {
   switch (repeat.kind) {
     case 'once':
       return step === 0 ? dueDate : null
