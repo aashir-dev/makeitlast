@@ -19,6 +19,7 @@ import {
   type Income,
   type Settings,
 } from '../lib/model'
+import type { DayRecord } from '../lib/analytics'
 import type { ISODate } from '../lib/dates'
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
@@ -35,6 +36,7 @@ class MakeItLastDB extends Dexie {
   expenses!: EntityTable<Expense, 'id'>
   goals!: EntityTable<Goal, 'id'>
   settings!: EntityTable<SettingsRow, 'key'>
+  days!: EntityTable<DayRecord, 'date'>
 
   constructor(name = 'makeitlast') {
     super(name)
@@ -46,6 +48,8 @@ class MakeItLastDB extends Dexie {
       goals: 'id',
       settings: 'key',
     })
+    // Version 2 adds each day's safe amount, for Insights.
+    this.version(2).stores({ days: 'date' })
   }
 }
 
@@ -80,9 +84,10 @@ export function loadSettings(today: ISODate): Promise<Result<Settings>> {
 
 export function loadAll(today: ISODate): Promise<Result<AppData>> {
   return attempt('load your data', () =>
-    db.transaction('r', [db.settings, db.incomes, db.bills, db.expenses, db.goals], async () => {
+    db.transaction('r', [db.settings, db.incomes, db.bills, db.expenses, db.goals, db.days], async () => {
       const row = await db.settings.get(SETTINGS_KEY)
       return {
+        days: await db.days.orderBy('date').toArray(),
         settings: row ? stripKey(row) : defaultSettings(today),
         incomes: await db.incomes.toArray(),
         bills: await db.bills.orderBy('dueDate').toArray(),
@@ -105,6 +110,9 @@ export const saveIncome = (x: Income) => attempt('save this income', async () =>
 export const saveBill = (x: Bill) => attempt('save this bill', async () => void (await db.bills.put(x)))
 export const saveExpense = (x: Expense) => attempt('save this expense', async () => void (await db.expenses.put(x)))
 export const saveGoal = (x: Goal) => attempt('save this goal', async () => void (await db.goals.put(x)))
+
+/** Records today's safe amount (replacing an earlier one from the same day). */
+export const saveDayRecord = (x: DayRecord) => attempt("save today's amount", async () => void (await db.days.put(x)))
 
 export const deleteIncome = (id: string) => attempt('delete this income', () => db.incomes.delete(id))
 export const deleteBill = (id: string) => attempt('delete this bill', () => db.bills.delete(id))
@@ -192,13 +200,14 @@ export function saveSetup(change: {
 /** Deletes everything stored on this device. */
 export function clearAll(): Promise<Result<void>> {
   return attempt('clear your data', () =>
-    db.transaction('rw', [db.settings, db.incomes, db.bills, db.expenses, db.goals], async () => {
+    db.transaction('rw', [db.settings, db.incomes, db.bills, db.expenses, db.goals, db.days], async () => {
       await Promise.all([
         db.settings.clear(),
         db.incomes.clear(),
         db.bills.clear(),
         db.expenses.clear(),
         db.goals.clear(),
+        db.days.clear(),
       ])
     }),
   )
@@ -223,19 +232,22 @@ export async function importData(json: string): Promise<Result<void>> {
   if (!isAppData(parsed)) return { ok: false, error: "This file isn't a MakeItLast backup." }
   const data = parsed
   return attempt('restore the backup', () =>
-    db.transaction('rw', [db.settings, db.incomes, db.bills, db.expenses, db.goals], async () => {
+    db.transaction('rw', [db.settings, db.incomes, db.bills, db.expenses, db.goals, db.days], async () => {
       await Promise.all([
         db.settings.clear(),
         db.incomes.clear(),
         db.bills.clear(),
         db.expenses.clear(),
         db.goals.clear(),
+        db.days.clear(),
       ])
       await db.settings.put({ ...data.settings, key: SETTINGS_KEY })
       await db.incomes.bulkAdd(data.incomes)
       await db.bills.bulkAdd(data.bills)
       await db.expenses.bulkAdd(data.expenses)
       await db.goals.bulkAdd(data.goals)
+      // Older backups have no day records.
+      if (Array.isArray(data.days)) await db.days.bulkPut(data.days)
     }),
   )
 }

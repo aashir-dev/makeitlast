@@ -59,3 +59,20 @@ export function localToday(now: Date = new Date()): ISODate {
   const d = String(now.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
 }
+
+/** The first day of the date's month: 2026-12-05 → 2026-12-01. */
+export function startOfMonth(date: ISODate): ISODate {
+  return `${date.slice(0, 8)}01`
+}
+
+/** The last day of the date's month: 2026-02-10 → 2026-02-28. */
+export function endOfMonth(date: ISODate): ISODate {
+  return addDays(addMonths(startOfMonth(date), 1), -1)
+}
+
+/** The Monday on or before the date (weeks run Monday to Sunday). */
+export function startOfWeek(date: ISODate): ISODate {
+  // Day 0 (1970-01-01) was a Thursday, so Monday is day 4 mod 7.
+  const weekday = (((toDayNumber(date) - 4) % 7) + 7) % 7
+  return addDays(date, -weekday)
+}

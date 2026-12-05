@@ -8,6 +8,7 @@ import {
   deleteBill,
   exportData,
   importData,
+  saveDayRecord,
   loadAll,
   loadSettings,
   openDatabase,
@@ -188,10 +189,42 @@ describe('clearAll', () => {
   it('removes everything', async () => {
     await saveSettings({ ...defaultSettings(today), startingBalance: rub(25000) })
     await saveBill(dorm)
+    await saveDayRecord({ date: today, safe: rub(970) })
     expect((await clearAll()).ok).toBe(true)
     const all = await loadAll(today)
     if (!all.ok) throw new Error(all.error)
-    expect(all.value).toEqual({ settings: defaultSettings(today), incomes: [], bills: [], expenses: [], goals: [] })
+    expect(all.value).toEqual({ settings: defaultSettings(today), incomes: [], bills: [], expenses: [], goals: [], days: [] })
+  })
+})
+
+describe('day records', () => {
+  it('keeps one safe amount per day, the latest', async () => {
+    await saveDayRecord({ date: today, safe: rub(970) })
+    await saveDayRecord({ date: today, safe: rub(950) })
+    await saveDayRecord({ date: '2026-12-04', safe: rub(990) })
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value.days).toEqual([
+      { date: '2026-12-04', safe: rub(990) },
+      { date: today, safe: rub(950) },
+    ])
+  })
+
+  it('are restored from a backup, and older backups without them still work', async () => {
+    await saveSettings({ ...defaultSettings(today), startingBalance: rub(100) })
+    await saveDayRecord({ date: today, safe: rub(970) })
+    const exported = await exportData(today)
+    if (!exported.ok) throw new Error(exported.error)
+    await clearAll()
+    expect((await importData(exported.value)).ok).toBe(true)
+    let all = await loadAll(today)
+    expect(all.ok && all.value.days).toEqual([{ date: today, safe: rub(970) }])
+
+    const old = JSON.parse(exported.value)
+    delete old.days
+    expect((await importData(JSON.stringify(old))).ok).toBe(true)
+    all = await loadAll(today)
+    expect(all.ok && all.value.days).toEqual([])
   })
 })
 

@@ -4,6 +4,7 @@
  * No storage code here: see src/data/db.ts.
  */
 
+import type { DayRecord } from './analytics'
 import {
   nextOccurrence,
   type Bill as BudgetBill,
@@ -121,6 +122,8 @@ export interface AppData {
   bills: Bill[]
   expenses: Expense[]
   goals: Goal[]
+  /** Each day's safe amount, recorded when the app is opened (for Insights). */
+  days?: DayRecord[]
 }
 
 export function newId(): string {

@@ -178,7 +178,7 @@ export function Settings({ data, today, onResult, onBack }: Props) {
                   const r =
                     confirm.kind === 'clear'
                       ? await clearAll()
-                      : await importData(confirm.kind === 'demo' ? JSON.stringify(demoData(today)) : confirm.json)
+                      : await importData(confirm.kind === 'demo' ? JSON.stringify(demoData(today, { history: true })) : confirm.json)
                   onResult(r)
                   if (r.ok) {
                     setNotice(confirm.kind === 'import' ? 'Backup restored.' : confirm.kind === 'demo' ? 'Demo data loaded.' : null)

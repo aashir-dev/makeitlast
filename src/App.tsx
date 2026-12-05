@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
-import { importData, type Result } from './data/db'
+import { importData, saveDayRecord, type Result } from './data/db'
 import { demoData } from './data/demo'
 import { useAppData, useToday } from './data/useAppData'
-import type { AppData } from './lib/model'
+import { calculateBudget } from './lib/budget'
+import { toBudgetInput, type AppData } from './lib/model'
 import { Bills } from './screens/Bills'
 import { Home } from './screens/Home'
+import { Insights } from './screens/Insights'
 import { LateMoney } from './screens/LateMoney'
 import { MyMoney } from './screens/MyMoney'
 import { Settings } from './screens/Settings'
 import { Setup } from './screens/Setup'
-import { BillsIcon, MoneyIcon, TodayIcon } from './ui/icons'
+import { BillsIcon, InsightsIcon, MoneyIcon, TodayIcon } from './ui/icons'
 
-type Tab = 'home' | 'bills' | 'money' | 'settings' | 'late'
+type Tab = 'home' | 'bills' | 'insights' | 'money' | 'settings' | 'late'
 const TABS: { id: Tab; label: string; Icon: typeof TodayIcon }[] = [
   { id: 'home', label: 'Today', Icon: TodayIcon },
   { id: 'bills', label: 'Bills', Icon: BillsIcon },
+  { id: 'insights', label: 'Insights', Icon: InsightsIcon },
   { id: 'money', label: 'Money', Icon: MoneyIcon },
 ]
 /** Settings and Late Money are opened from the buttons at the top of Today. */
@@ -47,6 +50,14 @@ function App() {
 
   const ready = result?.ok && !isEmpty(result.value)
 
+  // Remember today's safe amount, so Insights can show the days spending stayed within it.
+  const data = result?.ok ? result.value : null
+  const safeToday = data && ready ? calculateBudget(toBudgetInput(data, today)).safeToday : null
+  const recorded = data?.days?.find((d) => d.date === today)?.safe
+  useEffect(() => {
+    if (safeToday !== null && recorded !== safeToday) void saveDayRecord({ date: today, safe: safeToday })
+  }, [today, safeToday, recorded])
+
   return (
     <div className="min-h-dvh bg-page text-ink">
       <main className="mx-auto max-w-md px-5 pt-5 pb-36">
@@ -69,13 +80,15 @@ function App() {
             {result.error} If you're in private browsing, try a normal window.
           </p>
         ) : !ready ? (
-          <Setup today={today} onResult={onResult} onDemo={() => run(() => importData(JSON.stringify(demoData(today))))} />
+          <Setup today={today} onResult={onResult} onDemo={() => run(() => importData(JSON.stringify(demoData(today, { history: true }))))} />
         ) : tab === 'bills' ? (
           <Bills data={result.value} today={today} onResult={onResult} />
         ) : tab === 'late' ? (
           <LateMoney data={result.value} today={today} onResult={onResult} onBack={() => go('home')} />
         ) : tab === 'settings' ? (
           <Settings data={result.value} today={today} onResult={onResult} onBack={() => go('home')} />
+        ) : tab === 'insights' ? (
+          <Insights data={result.value} today={today} />
         ) : tab === 'money' ? (
           <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
