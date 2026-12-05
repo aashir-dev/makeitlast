@@ -5,18 +5,21 @@ import { useAppData, useToday } from './data/useAppData'
 import type { AppData } from './lib/model'
 import { Bills } from './screens/Bills'
 import { Home } from './screens/Home'
+import { LateMoney } from './screens/LateMoney'
 import { MyMoney } from './screens/MyMoney'
 
-type Tab = 'home' | 'bills' | 'money'
+type Tab = 'home' | 'bills' | 'money' | 'late'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'Today' },
   { id: 'bills', label: 'Bills' },
   { id: 'money', label: 'Money' },
 ]
+/** Screens reached by a link rather than the tab bar. */
+const ROUTES: Tab[] = [...TABS.map((t) => t.id), 'late']
 
 /** The current tab lives in the URL hash (#bills), so back/forward and reload work. */
 function useTab(): [Tab, (t: Tab) => void] {
-  const read = (): Tab => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'home'
+  const read = (): Tab => ROUTES.find((id) => `#${id}` === window.location.hash) ?? 'home'
   const [tab, setTab] = useState<Tab>(read)
   useEffect(() => {
     const onHash = () => setTab(read())
@@ -64,11 +67,13 @@ function App() {
           <Welcome onDemo={() => run(() => importData(JSON.stringify(demoData(today))))} />
         ) : tab === 'bills' ? (
           <Bills data={result.value} today={today} onResult={onResult} />
+        ) : tab === 'late' ? (
+          <LateMoney data={result.value} today={today} onResult={onResult} onBack={() => go('home')} />
         ) : tab === 'money' ? (
           <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
           <>
-            <Home data={result.value} today={today} onResult={onResult} />
+            <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} />
             <button
               type="button"
               onClick={() => run(clearAll)}

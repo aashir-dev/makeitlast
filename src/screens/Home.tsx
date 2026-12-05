@@ -11,18 +11,31 @@ interface HomeProps {
   data: AppData
   today: ISODate
   onResult: (r: Result<unknown>) => void
+  onOpenLate: () => void
 }
 
-export function Home({ data, today, onResult }: HomeProps) {
+export function Home({ data, today, onResult, onOpenLate }: HomeProps) {
   const budget = calculateBudget(toBudgetInput(data, today))
   const money = (minor: number) => formatMoney(minor, data.settings.currency)
 
   return (
     <div className="space-y-6">
-      <Banners data={data} today={today} budget={budget} money={money} />
+      <Banners data={data} today={today} budget={budget} money={money} onOpenLate={onOpenLate} />
       <SafeToday budget={budget} money={money} />
       <QuickSpend data={data} today={today} onResult={onResult} />
       <LeftAfterBills budget={budget} money={money} />
+      {nextIncomeDate(data.incomes) && !budget.incomeLate && (
+        <button
+          type="button"
+          onClick={onOpenLate}
+          className="w-full rounded-3xl border border-slate-200 p-5 text-left dark:border-slate-800"
+        >
+          <span className="block font-semibold">What if my money is late?</span>
+          <span className="mt-1 block text-slate-600 dark:text-slate-400">
+            See how long your money lasts and which bills can wait.
+          </span>
+        </button>
+      )}
     </div>
   )
 }
@@ -111,9 +124,10 @@ interface BannersProps {
   today: ISODate
   budget: BudgetResult
   money: Money
+  onOpenLate: () => void
 }
 
-function Banners({ data, today, budget, money }: BannersProps) {
+function Banners({ data, today, budget, money, onOpenLate }: BannersProps) {
   const banners: ReactNode[] = []
   const expectedOn = nextIncomeDate(data.incomes)
 
@@ -121,7 +135,10 @@ function Banners({ data, today, budget, money }: BannersProps) {
     banners.push(
       <Banner key="late" tone="warn" title="Your income is late">
         It was expected on {shortDate(expectedOn)}. Until it arrives, the numbers assume it comes in{' '}
-        {LATE_INCOME_ASSUMED_DAYS} days. Late Money Mode will help you plan for longer.
+        {LATE_INCOME_ASSUMED_DAYS} days.
+        <button type="button" onClick={onOpenLate} className="mt-3 block w-full rounded-xl bg-amber-100 py-2.5 font-semibold dark:bg-amber-900/60">
+          Plan for longer in Late Money Mode
+        </button>
       </Banner>,
     )
   }

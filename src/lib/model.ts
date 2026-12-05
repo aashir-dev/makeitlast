@@ -33,6 +33,11 @@ export type ReminderDays = 1 | 3 | 7
 export interface Bill extends BudgetBill {
   /** Show a banner and set a calendar alarm this many days before; null = no reminder. */
   remindDaysBefore: ReminderDays | null
+  /**
+   * Late Money Mode: must this be paid even if income is late? Unset means
+   * guessed from the name (see isEssential in lateMoney.ts).
+   */
+  essential?: boolean
 }
 
 export type ExpenseCategory =

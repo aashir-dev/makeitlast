@@ -91,6 +91,13 @@ left_today = safe_today − expenses logged today
    "can wait or cut", gives a survival daily budget, and generates a short
    text summary the student can show a dorm office or coordinator.
    Buffer size is a user setting (suggest: monthly bills + 7 days of food).
+   - Logic in `src/lib/lateMoney.ts`. Late date = expected date (or today, if
+     already late) + N weeks. Bills due up to that date, repeats included.
+   - "Must pay" is guessed from the bill name (dorm, rent, medical, insurance,
+     mobile, utilities…) and can be changed per bill (`bill.essential`).
+   - Survival daily = (balance − savings goals − must-pay bills) ÷ days. The buffer
+     is spent here (that's its purpose); goal money is shown as an emergency backup.
+   - The note never includes personal details; the student adds their name.
 6. **Two-tap expense entry**: quick buttons (e.g. "Canteen", "Groceries",
    "Transport") with editable default amounts; full form optional.
 7. **Medical insurance**: one onboarding question, "Is your medical insurance
