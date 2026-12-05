@@ -156,8 +156,9 @@ Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 - **Red is the brand and "tap here" only** (main button, selected tab, selected chart bar),
   never danger. **Warnings and late money use amber or soft gold.** Spending is white or
   grey in lists; only incoming money gets a soft green `+`.
-- Big numbers dim the decimals (`970` + dim `.45 ₽`), with fixed-width digits. A font stored
-  in the app so it works offline (Manrope or Plus Jakarta Sans, chosen on the mockups).
+- Big numbers dim the decimals (`970` + dim `.45 ₽`), with fixed-width digits. Font:
+  **Manrope**, stored in the app (not loaded from Google) so it works offline.
+- Mockups: https://claude.ai/artifact/PTL7kpvAXyQ4zxSifb81Ph (Today, Bills, Insights).
 - **Layout:** top bar with a round Settings button (left) and a Late Money button (right).
   Floating pill tab bar: **Today · Bills · Insights · Money**. Round quick-spend buttons.
 - **Icon:** the almost-full ring, in crimson on black with a wine glow.
