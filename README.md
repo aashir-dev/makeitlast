@@ -43,7 +43,7 @@ No login, no server, no ads, no bank connection. Your data stays on your device.
   note you can show a dorm office or coordinator.
 - **Medical insurance**: fully covered, partly covered or self-paid; yearly payments get a
   savings goal so they're never a surprise.
-- **Works offline**, installable as an app, light and dark mode in a wine-and-black look.
+- **Works offline**, installable as an app, light and dark mode in a warm coffee-house look.
 - **Smooth, calm motion**: screens slide, sheets spring up and swipe away, spending floats
   off. It's all switched off if your phone is set to reduce motion.
 - **Backup**: export and import everything as a JSON file.

@@ -62,12 +62,12 @@ export function MyMoney({ data, today, onResult }: Props) {
     <div className="space-y-8">
       <ScreenHeader title="My money" />
 
-      <section className="relative overflow-hidden rounded-[28px] bg-night p-6 text-white">
-        <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-16 -top-32 h-80" />
-        <p className="relative text-zinc-300">You have</p>
+      <section className="relative overflow-hidden rounded-[28px] bg-night p-6 text-cream">
+        <div aria-hidden="true" className="warm-glow pointer-events-none absolute -inset-x-16 -top-32 h-80" />
+        <p className="relative text-stone">You have</p>
         <p className="relative mt-1 text-[40px] leading-none font-extrabold tracking-tight tabular-nums">{money(budget.balance)}</p>
         {inGoals > 0 && (
-          <p className="relative mt-3 text-zinc-300 tabular-nums">
+          <p className="relative mt-3 text-stone tabular-nums">
             {money(inGoals)} of it is set aside in savings goals
           </p>
         )}

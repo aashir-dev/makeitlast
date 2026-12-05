@@ -58,7 +58,7 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
   const { safeToday, spentToday, leftToday, daysLeft, untilDate, needsPeriod } = budget
   const text = money(safeToday)
   const { main, decimals, rest } = splitAmount(text)
-  const roundButton = 'grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.08] text-white active:scale-95'
+  const roundButton = 'grid size-11 place-items-center rounded-full border border-cream/10 bg-cream/[0.08] text-cream active:scale-95'
 
   // As Today scrolls, the big number shrinks and fades; once the card is gone a slim bar keeps it in view.
   const ref = useRef<HTMLElement>(null)
@@ -83,16 +83,16 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })}
-              className="flex w-full items-center justify-between gap-3 rounded-b-[24px] border border-t-0 border-white/10 bg-night/90 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white shadow-xl shadow-black/30 backdrop-blur-xl"
+              className="flex w-full items-center justify-between gap-3 rounded-b-[24px] border border-t-0 border-cream/10 bg-night/90 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-cream shadow-xl shadow-espresso/30 backdrop-blur-xl"
             >
               <span className="text-lg font-extrabold tracking-tight tabular-nums">
                 {main}
-                {decimals && <span className="text-zinc-500">{decimals}</span>}
-                {rest && <span className="ml-1 text-sm font-bold text-zinc-300">{rest.trim()}</span>}
-                <span className="ml-2 text-sm font-medium text-zinc-300">safe today</span>
+                {decimals && <span className="text-taupe">{decimals}</span>}
+                {rest && <span className="ml-1 text-sm font-bold text-stone">{rest.trim()}</span>}
+                <span className="ml-2 text-sm font-medium text-stone">safe today</span>
               </span>
               {spentToday > 0 && (
-                <span className="shrink-0 text-sm text-zinc-300 tabular-nums">
+                <span className="shrink-0 text-sm text-stone tabular-nums">
                   {leftToday >= 0 ? `${money(leftToday)} left` : `${money(-leftToday)} over`}
                 </span>
               )}
@@ -100,7 +100,7 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
           </motion.div>
         )}
       </AnimatePresence>
-      <section ref={ref} aria-labelledby="safe-today" className="aura -mx-5 -mt-5 rounded-b-[36px] px-5 pt-5 pb-8 text-white [--aura-y:28%]">
+      <section ref={ref} aria-labelledby="safe-today" className="aura -mx-5 -mt-5 rounded-b-[36px] px-5 pt-5 pb-8 text-cream [--aura-y:34%]">
         <div className="relative flex items-center justify-between">
           <button type="button" onClick={onOpenSettings} aria-label="Settings" className={roundButton}>
             <SettingsIcon />
@@ -112,17 +112,17 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
         </div>
 
         <motion.div style={still ? undefined : { scale, opacity }} className="relative mt-7 flex origin-top flex-col items-center text-center">
-          <h2 id="safe-today" className="font-medium text-white/85">
+          <h2 id="safe-today" className="font-medium text-cream/85">
             Safe to spend today
           </h2>
           <p
-            className={`mt-2 leading-none font-extrabold [text-shadow:0_2px_28px_rgb(19_16_31/0.5)] tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
+            className={`mt-2 leading-none font-extrabold [text-shadow:0_2px_24px_rgb(26_17_8/0.65)] tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
             data-testid="safe-today"
             aria-label={text}
           >
             {main}
-            {decimals && <span className="text-white/65">{decimals}</span>}
-            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-white/85">{rest.trim()}</span>}
+            {decimals && <span className="text-cream/65">{decimals}</span>}
+            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-cream/85">{rest.trim()}</span>}
           </p>
           {spentToday > 0 && (
             <p className="mt-4 text-lg tabular-nums">
@@ -131,18 +131,18 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
                   <span className="font-bold">
                     <CountingMoney value={leftToday} format={money} />
                   </span>{' '}
-                  left today <span className="text-white/70">· spent {money(spentToday)}</span>
+                  left today <span className="text-cream/70">· spent {money(spentToday)}</span>
                 </>
               ) : (
                 <>
                   Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
-                  <span className="block text-base text-white/70">That's okay: the next days adjust automatically.</span>
+                  <span className="block text-base text-cream/70">That's okay: the next days adjust automatically.</span>
                 </>
               )}
             </p>
           )}
           {!needsPeriod && untilDate && (
-            <p className="mt-4 rounded-full border border-white/10 bg-[#13101f]/40 px-4 py-2 text-sm backdrop-blur-md text-white/85">
+            <p className="mt-4 rounded-full border border-cream/10 bg-espresso/40 px-4 py-2 text-sm backdrop-blur-md text-cream/85">
               {daysLeft === 1 ? 'For today' : `Per day · ${daysLeft} days until ${shortDate(untilDate)}`}
             </p>
           )}
@@ -274,7 +274,7 @@ function Banners({ data, today, budget, money, onOpenLate, onOpenBills }: Banner
       <Banner key="unsure" tone="info" title={`When ${unsure.length === 1 ? 'is' : 'are'} ${list} due?`}>
         You weren't sure of the date, so {unsure.length === 1 ? "it's" : "they're"} counted as due around{' '}
         {shortDate(unsure[0].dueDate)} to keep the money aside. Set the real date when you find out.
-        <button type="button" onClick={onOpenBills} className="mt-3 block w-full rounded-full bg-accent py-2.5 font-bold text-white">
+        <button type="button" onClick={onOpenBills} className="mt-3 block w-full rounded-full bg-accent py-2.5 font-bold text-on-accent">
           Set the date in Bills
         </button>
       </Banner>,

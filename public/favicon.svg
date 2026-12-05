@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- MakeItLast: a crimson ring that's mostly full, on black with a wine glow -->
+  <!-- MakeItLast: a cream-to-caramel ring that's mostly full, on espresso with a latte glow -->
   <defs>
     <radialGradient id="glow" cx="50%" cy="38%" r="62%">
-      <stop offset="0" stop-color="#7a1224"/>
-      <stop offset="0.55" stop-color="#2a0910"/>
-      <stop offset="1" stop-color="#0a0a0b"/>
+      <stop offset="0" stop-color="#6e473b"/>
+      <stop offset="0.55" stop-color="#3a2a1a"/>
+      <stop offset="1" stop-color="#291c0e"/>
     </radialGradient>
     <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff5a5d"/>
-      <stop offset="1" stop-color="#c81e2b"/>
+      <stop offset="0" stop-color="#f3e9da"/>
+      <stop offset="1" stop-color="#c9a27e"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="56"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#e1d4c2" stroke-opacity="0.12" stroke-width="56"/>
   <path d="M256 106 A150 150 0 1 1 106 256" fill="none" stroke="url(#ring)" stroke-width="56" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="44" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="44" fill="#e1d4c2"/>
 </svg>

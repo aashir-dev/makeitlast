@@ -138,7 +138,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primar
 
 export function Button({ variant = 'primary', className = '', ...rest }: ButtonProps) {
   const styles = {
-    primary: 'bg-accent text-white shadow-lg shadow-accent/25',
+    primary: 'bg-accent text-on-accent shadow-lg shadow-accent/25',
     secondary: 'bg-raised text-ink',
     quiet: 'text-muted',
   }[variant]

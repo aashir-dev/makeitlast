@@ -148,30 +148,32 @@ only; in the app every amount is entered and edited by the user:
 Mobile-first, one-hand use, large numbers, high contrast, light and dark mode.
 Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 
-### Version 2 look: "wine and black" (built and live)
-- **Dark (main):** page `#0A0A0B`, cards `#151517` with a `white/6%` border, a wine glow
-  (`#4A0E18` → page) behind the top of Today. Accent crimson `#E5383B`.
-- **Light:** page `#FAFAFA`, white cards with soft shadows; the **hero card stays dark**
-  wine and black.
-- **Red is the brand and "tap here" only** (main button, selected tab, selected chart bar),
-  never danger. **Warnings and late money use amber or soft gold.** Spending is white or
-  grey in lists; only incoming money gets a soft green `+`.
+### Current look: "coffee house" (replaced wine and black)
+- **Palette:** cream `#E1D4C2` · stone `#BEB5A9` · taupe `#A78D78` · cocoa `#6E473B` ·
+  espresso `#291C0E`, plus in-betweens roast `#3A2A1A` and caramel `#C9A27E`.
+- **Light:** page `#F3EDE4`, warm off-white cards `#FBF8F3`, espresso text.
+  **Dark:** espresso page `#1A1108`, cards `#291C0E`, cream text.
+- **Tap colour** (`accent`, main buttons, selected chart bar): cocoa with cream text in light
+  mode, cream with espresso text in dark mode (`text-on-accent`). On always-dark surfaces
+  (tab bar, chart switch) the selected pill is cream with espresso text.
+- Dark cards (`bg-night`: Today hero, Bills total, Insights chart, My money) are espresso in
+  both modes. **Warnings use soft gold**, never red; incoming money gets a muted sage `+`.
 - Big numbers dim the decimals (`970` + dim `.45 ₽`), with fixed-width digits. Font:
   **Manrope**, stored in the app (not loaded from Google) so it works offline.
-- Mockups: https://claude.ai/artifact/PTL7kpvAXyQ4zxSifb81Ph (Today, Bills, Insights).
 - **Layout:** top bar with a round Settings button (left) and a Late Money button (right).
   Floating pill tab bar: **Today · Bills · Insights · Money**. Round quick-spend buttons.
-- **Icon:** the almost-full ring, in crimson on black with a wine glow.
+- **Icon:** the almost-full ring, cream to caramel on espresso with a cocoa glow.
+- Earlier "wine and black" mockups: https://claude.ai/artifact/PTL7kpvAXyQ4zxSifb81Ph
 
 ### Aura (signature glow)
-- `.aura` in `src/index.css`: a mesh gradient of blurred blobs (royal and electric blue,
-  violet, pink-red, orange, warm white, cyan) with film grain. Pure CSS: layered
+- `.aura` in `src/index.css`: a "latte" mesh gradient of blurred blobs (cream core, caramel,
+  taupe, stone, cocoa fading to espresso) with film grain. Pure CSS: layered
   radial-gradients, `filter: blur()` and an inline SVG noise overlay; no image file.
   Tunable with `--aura-blur`, `--aura-grain`, `--aura-x`, `--aura-y`.
-- Used on the safe-to-spend card only; the rest of the UI stays calm. Keep the white
-  core out from under text (Today uses `--aura-y: 28%`).
-- `aura-test.html` (dev only, not built) compares it with `reference/aura.png`, which is
-  kept out of git.
+- Used on the safe-to-spend card only; the rest of the UI stays calm. Keep the bright
+  core out from under text (Today uses `--aura-y: 34%`).
+- `aura-test.html` (dev only, not built) compares its layout with `reference/aura.png`,
+  which is kept out of git.
 
 ### Insights tab (monthly analytics)
 - Rounded bar chart of the last 6 months (Monthly / Weekly toggle). Tapping a bar makes it

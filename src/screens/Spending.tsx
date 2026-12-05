@@ -100,7 +100,7 @@ export function QuickSpend({ data, today, onResult }: Props) {
             >
               <span
                 className={`grid size-[60px] place-items-center rounded-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75 ${
-                  i === 0 ? 'bg-accent text-white shadow-lg shadow-accent/35' : 'bg-raised text-ink'
+                  i === 0 ? 'bg-accent text-on-accent shadow-lg shadow-accent/35' : 'bg-raised text-ink'
                 }`}
               >
                 <CategoryIcon category={b.category} className="size-6" />
@@ -134,7 +134,7 @@ export function QuickSpend({ data, today, onResult }: Props) {
             </span>
             <button
               type="button"
-              className="shrink-0 rounded-full bg-accent px-4 py-1.5 font-bold text-white"
+              className="shrink-0 rounded-full bg-accent px-4 py-1.5 font-bold text-on-accent"
               onClick={async () => {
                 onResult(await deleteExpense(undo.id))
                 setUndo(null)
