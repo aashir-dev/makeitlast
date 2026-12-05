@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultSettings, type Bill, type Income } from '../lib/model'
 import {
+  clearAll,
   db,
   deleteBill,
   exportData,
@@ -126,6 +127,17 @@ describe('storage errors', () => {
     vi.spyOn(db.bills, 'put').mockRejectedValueOnce(new Error('QuotaExceededError'))
     const r = await saveBill(dorm)
     expect(r).toEqual({ ok: false, error: "Couldn't save this bill. Your data on this device wasn't changed." })
+  })
+})
+
+describe('clearAll', () => {
+  it('removes everything', async () => {
+    await saveSettings({ ...defaultSettings(today), startingBalance: rub(25000) })
+    await saveBill(dorm)
+    expect((await clearAll()).ok).toBe(true)
+    const all = await loadAll(today)
+    if (!all.ok) throw new Error(all.error)
+    expect(all.value).toEqual({ settings: defaultSettings(today), incomes: [], bills: [], expenses: [], goals: [] })
   })
 })
 

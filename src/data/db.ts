@@ -150,6 +150,21 @@ export function receiveIncome(
   )
 }
 
+/** Deletes everything stored on this device. */
+export function clearAll(): Promise<Result<void>> {
+  return attempt('clear your data', () =>
+    db.transaction('rw', [db.settings, db.incomes, db.bills, db.expenses, db.goals], async () => {
+      await Promise.all([
+        db.settings.clear(),
+        db.incomes.clear(),
+        db.bills.clear(),
+        db.expenses.clear(),
+        db.goals.clear(),
+      ])
+    }),
+  )
+}
+
 // ---- Backup --------------------------------------------------------------
 
 export async function exportData(today: ISODate): Promise<Result<string>> {
