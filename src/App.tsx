@@ -128,7 +128,7 @@ function TabBar({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
         {TABS.map(({ id, label, Icon }) => {
           const current = tab === id
           return (
-            <li key={id} className="flex-1">
+            <li key={id} className={current ? 'flex-[1.35]' : 'flex-1'}>
               <button
                 type="button"
                 onClick={() => go(id)}

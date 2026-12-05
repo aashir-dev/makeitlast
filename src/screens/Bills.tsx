@@ -65,7 +65,7 @@ export function Bills({ data, today, onResult }: BillsProps) {
         <>
         {budget.untilDate && (
           <section className="relative overflow-hidden rounded-[28px] bg-night px-5 py-5 text-white">
-            <div aria-hidden="true" className="wine-glow pointer-events-none absolute -top-24 -right-24 h-64 w-80" />
+            <div aria-hidden="true" className="wine-glow pointer-events-none absolute -top-24 -right-56 h-64 w-[36rem]" />
             <p className="relative text-sm text-zinc-300">Due before {shortDate(budget.untilDate)}</p>
             <p className="relative mt-1 text-[34px] leading-tight font-extrabold tracking-tight tabular-nums">{money(dueBeforeIncome)}</p>
             <p className="relative mt-1 text-sm text-zinc-400">Already set aside from your daily amount</p>

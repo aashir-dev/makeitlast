@@ -11,10 +11,15 @@ No login, no server, no ads, no bank connection. Your data stays on your device.
 **Live app:** https://aashir-dev.github.io/makeitlast/ (install it from your browser's menu: "Add to Home Screen" / "Install app")
 
 <p>
-  <img src="docs/screenshots/today.png" width="200" alt="Today: safe to spend today, quick spending buttons, left after all bills">
-  <img src="docs/screenshots/bills.png" width="200" alt="Bills list with due dates and reminders">
+  <img src="docs/screenshots/today.png" width="200" alt="Today: safe to spend today, quick spending buttons and recent spending, in dark mode">
+  <img src="docs/screenshots/insights.png" width="200" alt="Insights: monthly spending chart, saved vs last month, days within your safe amount">
+  <img src="docs/screenshots/bills.png" width="200" alt="Bills: what's due before your next money, with due dates and paid ticks">
   <img src="docs/screenshots/late-money.png" width="200" alt="Late Money Mode with a survival daily budget">
-  <img src="docs/screenshots/today-dark.png" width="200" alt="Today screen in dark mode">
+</p>
+<p>
+  <img src="docs/screenshots/money.png" width="200" alt="My money: balance, income coming in and savings goals">
+  <img src="docs/screenshots/today-light.png" width="200" alt="Today screen in light mode">
+  <img src="docs/screenshots/insights-light.png" width="200" alt="Insights in light mode">
 </p>
 
 ## Features
@@ -29,13 +34,18 @@ No login, no server, no ads, no bank connection. Your data stays on your device.
 - **My Money**: income from a stipend, job, freelance, family, gifts. Expected or received;
   only received money counts. **Savings goals** keep money aside.
 - **Two-tap spending**: quick buttons (Canteen, Groceries, Transport…) with your own amounts.
+- **Insights**: your spending over the last 6 months or weeks. Tap a bar to see the daily
+  average and where most of it went. See how much you **saved vs last month**, how many days
+  you stayed within your safe amount, spending by category, and bills vs everyday spending.
 - **Food minimum**: a kind warning if your daily amount drops below what you need for food.
 - **Late Money Mode**: "what if my money is 1, 2 or 4 weeks late?" Shows how long your money
   lasts, which bills must be paid and which can wait, a survival daily budget, and a short
   note you can show a dorm office or coordinator.
 - **Medical insurance**: fully covered, partly covered or self-paid; yearly payments get a
   savings goal so they're never a surprise.
-- **Works offline**, installable as an app, light and dark mode.
+- **Works offline**, installable as an app, light and dark mode in a wine-and-black look.
+- **Smooth, calm motion**: screens slide, sheets spring up and swipe away, spending floats
+  off. It's all switched off if your phone is set to reduce motion.
 - **Backup**: export and import everything as a JSON file.
 
 ## How the number is worked out
@@ -72,7 +82,8 @@ npm run preview    # serve the production build (to test offline/install)
 npm run icons      # regenerate app icons from public/favicon.svg
 ```
 
-Built with React, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB) and vite-plugin-pwa.
+Built with React, TypeScript, Vite, Tailwind CSS, Motion, Dexie (IndexedDB) and vite-plugin-pwa.
+The font (Manrope) is bundled with the app, so it works offline.
 All money is stored as whole numbers in the smallest unit (kopecks, cents), never decimals.
 
 ## Deploy to GitHub Pages

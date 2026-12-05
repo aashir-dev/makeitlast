@@ -81,7 +81,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
   const still = useReducedMotion()
   return (
     <section aria-label="Spending chart" className="relative overflow-hidden rounded-[28px] bg-night px-4 pt-5 pb-4 text-white">
-      <div aria-hidden="true" className="wine-glow pointer-events-none absolute -top-28 -left-16 h-72 w-96" />
+      <div aria-hidden="true" className="wine-glow pointer-events-none absolute -top-28 -left-40 h-72 w-[36rem]" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 px-1">
           <p className="text-sm text-zinc-300">
