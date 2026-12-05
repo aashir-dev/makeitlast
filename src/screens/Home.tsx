@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import type { Result } from '../data/db'
 import { QuickSpend } from './Spending'
 import { calculateBudget, LATE_INCOME_ASSUMED_DAYS, type BudgetResult } from '../lib/budget'
@@ -6,6 +7,7 @@ import type { ISODate } from '../lib/dates'
 import { nextIncomeDate, toBudgetInput, type AppData } from '../lib/model'
 import { formatMoney, splitAmount } from '../lib/money'
 import { billDate, billReminders, dueText, shortDate, unsureBills } from '../lib/reminders'
+import { CountingMoney } from '../ui/CountingMoney'
 import { BellIcon, BillIcon, ClockIcon, SettingsIcon } from '../ui/icons'
 
 interface HomeProps {
@@ -57,54 +59,97 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
   const text = money(safeToday)
   const { main, decimals, rest } = splitAmount(text)
   const roundButton = 'grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.08] text-white active:scale-95'
-  return (
-    <section aria-labelledby="safe-today" className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-5 pt-5 pb-8 text-white">
-      <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
-      <div className="relative flex items-center justify-between">
-        <button type="button" onClick={onOpenSettings} aria-label="Settings" className={roundButton}>
-          <SettingsIcon />
-        </button>
-        <h1 className="text-lg font-bold">MakeItLast</h1>
-        <button type="button" onClick={onOpenLate} aria-label="Late Money Mode" className={roundButton}>
-          <ClockIcon />
-        </button>
-      </div>
 
-      <div className="relative mt-7 flex flex-col items-center text-center">
-        <h2 id="safe-today" className="font-medium text-zinc-300">
-          Safe to spend today
-        </h2>
-        <p
-          className={`mt-2 leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
-          data-testid="safe-today"
-          aria-label={text}
-        >
-          {main}
-          {decimals && <span className="text-zinc-500">{decimals}</span>}
-          {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-zinc-300">{rest.trim()}</span>}
-        </p>
-        {spentToday > 0 && (
-          <p className="mt-4 text-lg tabular-nums">
-            {leftToday >= 0 ? (
-              <>
-                <span className="font-bold">{money(leftToday)}</span> left today{' '}
-                <span className="text-zinc-400">· spent {money(spentToday)}</span>
-              </>
-            ) : (
-              <>
-                Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
-                <span className="block text-base text-zinc-400">That's okay: the next days adjust automatically.</span>
-              </>
-            )}
-          </p>
+  // As Today scrolls, the big number shrinks and fades; once the card is gone a slim bar keeps it in view.
+  const ref = useRef<HTMLElement>(null)
+  const [compact, setCompact] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (y) => setCompact(y > (ref.current?.offsetHeight ?? 320) - 40))
+  const still = useReducedMotion()
+  const scale = useTransform(scrollY, [0, 240], [1, 0.86])
+  const opacity = useTransform(scrollY, [0, 240], [1, 0.35])
+
+  return (
+    <>
+      <AnimatePresence>
+        {compact && (
+          <motion.div
+            initial={{ y: '-100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '-100%' }}
+            transition={{ type: 'spring', stiffness: 520, damping: 42 }}
+            className="fixed inset-x-0 top-0 z-30 mx-auto max-w-md px-3"
+          >
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })}
+              className="flex w-full items-center justify-between gap-3 rounded-b-[24px] border border-t-0 border-white/10 bg-night/90 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white shadow-xl shadow-black/30 backdrop-blur-xl"
+            >
+              <span className="text-lg font-extrabold tracking-tight tabular-nums">
+                {main}
+                {decimals && <span className="text-zinc-500">{decimals}</span>}
+                {rest && <span className="ml-1 text-sm font-bold text-zinc-300">{rest.trim()}</span>}
+                <span className="ml-2 text-sm font-medium text-zinc-300">safe today</span>
+              </span>
+              {spentToday > 0 && (
+                <span className="shrink-0 text-sm text-zinc-300 tabular-nums">
+                  {leftToday >= 0 ? `${money(leftToday)} left` : `${money(-leftToday)} over`}
+                </span>
+              )}
+            </button>
+          </motion.div>
         )}
-        {!needsPeriod && untilDate && (
-          <p className="mt-4 rounded-full border border-white/10 bg-white/[0.07] px-4 py-2 text-sm text-zinc-300">
-            {daysLeft === 1 ? 'For today' : `Per day · ${daysLeft} days until ${shortDate(untilDate)}`}
+      </AnimatePresence>
+      <section ref={ref} aria-labelledby="safe-today" className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-5 pt-5 pb-8 text-white">
+        <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
+        <div className="relative flex items-center justify-between">
+          <button type="button" onClick={onOpenSettings} aria-label="Settings" className={roundButton}>
+            <SettingsIcon />
+          </button>
+          <h1 className="text-lg font-bold">MakeItLast</h1>
+          <button type="button" onClick={onOpenLate} aria-label="Late Money Mode" className={roundButton}>
+            <ClockIcon />
+          </button>
+        </div>
+
+        <motion.div style={still ? undefined : { scale, opacity }} className="relative mt-7 flex origin-top flex-col items-center text-center">
+          <h2 id="safe-today" className="font-medium text-zinc-300">
+            Safe to spend today
+          </h2>
+          <p
+            className={`mt-2 leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
+            data-testid="safe-today"
+            aria-label={text}
+          >
+            {main}
+            {decimals && <span className="text-zinc-500">{decimals}</span>}
+            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-zinc-300">{rest.trim()}</span>}
           </p>
-        )}
-      </div>
-    </section>
+          {spentToday > 0 && (
+            <p className="mt-4 text-lg tabular-nums">
+              {leftToday >= 0 ? (
+                <>
+                  <span className="font-bold">
+                    <CountingMoney value={leftToday} format={money} />
+                  </span>{' '}
+                  left today <span className="text-zinc-400">· spent {money(spentToday)}</span>
+                </>
+              ) : (
+                <>
+                  Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
+                  <span className="block text-base text-zinc-400">That's okay: the next days adjust automatically.</span>
+                </>
+              )}
+            </p>
+          )}
+          {!needsPeriod && untilDate && (
+            <p className="mt-4 rounded-full border border-white/10 bg-white/[0.07] px-4 py-2 text-sm text-zinc-300">
+              {daysLeft === 1 ? 'For today' : `Per day · ${daysLeft} days until ${shortDate(untilDate)}`}
+            </p>
+          )}
+        </motion.div>
+      </section>
+    </>
   )
 }
 
@@ -118,7 +163,9 @@ function LeftAfterBills({ budget, money, unsureIds }: { budget: BudgetResult; mo
         </h2>
         <span className="text-sm text-muted tabular-nums">You have {money(balance)}</span>
       </div>
-      <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">{money(leftAfterAllBills)}</p>
+      <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
+        <CountingMoney value={leftAfterAllBills} format={money} />
+      </p>
 
       {timeline.length > 0 ? (
         <ol className="mt-3">

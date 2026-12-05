@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { deleteExpense, saveExpense, saveSettings, type Result } from '../data/db'
 import type { ISODate } from '../lib/dates'
 import {
@@ -37,6 +38,8 @@ interface Props {
 export function QuickSpend({ data, today, onResult }: Props) {
   const [open, setOpen] = useState<Open>({ kind: 'none' })
   const [undo, setUndo] = useState<Expense | null>(null)
+  // "−250 ₽" floats up from the buttons after spending is added.
+  const [floats, setFloats] = useState<{ id: string; text: string }[]>([])
   const close = () => setOpen({ kind: 'none' })
   const currency = data.settings.currency
   const money = (m: number) => formatMoney(m, currency)
@@ -54,12 +57,29 @@ export function QuickSpend({ data, today, onResult }: Props) {
     if (r.ok) {
       close()
       setUndo(expense)
+      if (expense.date === today) setFloats((f) => [...f, { id: expense.id, text: `−${money(expense.amount)}` }])
     }
   }
 
   return (
     <section aria-labelledby="spent" className="space-y-4">
-      <div className="card px-4 pt-4 pb-5">
+      <div className="card relative px-4 pt-4 pb-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-14 z-10 flex justify-center">
+          <AnimatePresence>
+            {floats.map((f) => (
+              <motion.span
+                key={f.id}
+                initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                animate={{ opacity: [0, 1, 1, 0], y: -44, scale: 1 }}
+                transition={{ duration: 0.9, ease: 'easeOut', times: [0, 0.15, 0.6, 1] }}
+                onAnimationComplete={() => setFloats((all) => all.filter((x) => x.id !== f.id))}
+                className="absolute rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-page shadow-lg tabular-nums"
+              >
+                {f.text}
+              </motion.span>
+            ))}
+          </AnimatePresence>
+        </div>
         <div className="flex items-baseline justify-between gap-3 px-1.5 pb-4">
           <h2 id="spent" className="font-bold">
             Spent something?
@@ -79,7 +99,7 @@ export function QuickSpend({ data, today, onResult }: Props) {
               className="group flex min-w-0 flex-col items-center gap-1.5"
             >
               <span
-                className={`grid size-[60px] place-items-center rounded-full transition group-active:scale-90 ${
+                className={`grid size-[60px] place-items-center rounded-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75 ${
                   i === 0 ? 'bg-accent text-white shadow-lg shadow-accent/35' : 'bg-raised text-ink'
                 }`}
               >
@@ -90,7 +110,7 @@ export function QuickSpend({ data, today, onResult }: Props) {
             </button>
           ))}
           <button type="button" onClick={() => setOpen({ kind: 'full' })} className="group flex flex-col items-center gap-1.5">
-            <span className="grid size-[60px] place-items-center rounded-full border border-dashed border-line-strong text-ink transition group-active:scale-90">
+            <span className="grid size-[60px] place-items-center rounded-full border border-dashed border-line-strong text-ink transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75">
               <PlusIcon className="size-6" />
             </span>
             <span className="text-[13px] font-semibold">Other</span>
@@ -99,23 +119,32 @@ export function QuickSpend({ data, today, onResult }: Props) {
         </div>
       </div>
 
-      {undo && (
-        <div role="status" className="flex items-center justify-between gap-3 rounded-full bg-ink py-3 pr-3 pl-5 text-page shadow-lg">
-          <span className="min-w-0 truncate">
-            Added {undo.note || categoryLabel(undo.category)} · {money(undo.amount)}
-          </span>
-          <button
-            type="button"
-            className="shrink-0 rounded-full bg-accent px-4 py-1.5 font-bold text-white"
-            onClick={async () => {
-              onResult(await deleteExpense(undo.id))
-              setUndo(null)
-            }}
+      <AnimatePresence>
+        {undo && (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: 10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+            transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+            className="flex items-center justify-between gap-3 rounded-full bg-ink py-3 pr-3 pl-5 text-page shadow-lg"
           >
-            Undo
-          </button>
-        </div>
-      )}
+            <span className="min-w-0 truncate">
+              Added {undo.note || categoryLabel(undo.category)} · {money(undo.amount)}
+            </span>
+            <button
+              type="button"
+              className="shrink-0 rounded-full bg-accent px-4 py-1.5 font-bold text-white"
+              onClick={async () => {
+                onResult(await deleteExpense(undo.id))
+                setUndo(null)
+              }}
+            >
+              Undo
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <RecentSpending data={data} money={money} onEdit={(expense) => setOpen({ kind: 'full', expense })} />
 

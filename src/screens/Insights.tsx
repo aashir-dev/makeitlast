@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import {
   categoryTotals,
   compareWithPrevious,
@@ -77,6 +78,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
   const p = list[index]
   const max = Math.max(1, ...list.map((x) => x.spent))
   const center = ((index + 0.5) / list.length) * 100
+  const still = useReducedMotion()
   return (
     <section aria-label="Spending chart" className="relative overflow-hidden rounded-[28px] bg-night px-4 pt-5 pb-4 text-white">
       <div aria-hidden="true" className="wine-glow pointer-events-none absolute -top-28 -left-16 h-72 w-96" />
@@ -120,7 +122,8 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
             <span className="font-semibold text-white">{p.topCategory ? SHORT_CATEGORY[p.topCategory] : '—'}</span>
           </p>
         </div>
-        <div className="absolute inset-x-0 bottom-0 grid h-[132px] items-stretch gap-2.5 border-b border-white/10" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
+        {/* Keyed on the period kind, so the bars grow again when switching Monthly/Weekly. */}
+        <div key={kind} className="absolute inset-x-0 bottom-0 grid h-[132px] items-stretch gap-2.5 border-b border-white/10" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
           {list.map((x, i) => {
             const selected = i === index
             return (
@@ -132,18 +135,24 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
                 aria-label={`${x.long}: ${money(x.spent)}`}
                 className="flex h-full items-end"
               >
-                <span
-                  className={`relative block w-full rounded-t-[14px] rounded-b-md transition-all duration-300 ${
+                <motion.span
+                  initial={still ? false : { height: 0 }}
+                  animate={{ height: Math.max(6, Math.round((x.spent / max) * 118)) }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 26, delay: still ? 0 : i * 0.045 }}
+                  className={`relative block w-full rounded-t-[14px] rounded-b-md transition-[box-shadow] duration-300 ${
                     selected ? 'bg-linear-to-b from-[#ff4d50] to-accent-deep shadow-[0_0_32px_rgba(229,56,59,0.55)]' : 'bg-linear-to-b from-zinc-700 to-zinc-800'
                   }`}
-                  style={{ height: `${Math.max(6, Math.round((x.spent / max) * 118))}px` }}
                 >
                   {selected && (
-                    <span aria-hidden="true" className="absolute -top-3 left-1/2 grid size-6 -translate-x-1/2 place-items-center rounded-full bg-white text-accent shadow-[0_0_0_4px_rgba(229,56,59,0.35)]">
+                    <motion.span
+                      layoutId="bar-check"
+                      transition={{ type: 'spring', stiffness: 500, damping: 36 }}
+                      aria-hidden="true"
+                      className="absolute -top-3 left-1/2 grid size-6 -translate-x-1/2 place-items-center rounded-full bg-white text-accent shadow-[0_0_0_4px_rgba(229,56,59,0.35)]">
                       <CheckIcon className="size-3.5" />
-                    </span>
+                    </motion.span>
                   )}
-                </span>
+                </motion.span>
               </button>
             )
           })}

@@ -148,7 +148,7 @@ only; in the app every amount is entered and edited by the user:
 Mobile-first, one-hand use, large numbers, high contrast, light and dark mode.
 Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 
-### Version 2 look: "wine and black" (theme and Insights built; motion next)
+### Version 2 look: "wine and black" (theme, Insights and motion built)
 - **Dark (main):** page `#0A0A0B`, cards `#151517` with a `white/6%` border, a wine glow
   (`#4A0E18` → page) behind the top of Today. Accent crimson `#E5383B`.
 - **Light:** page `#FAFAFA`, white cards with soft shadows; the **hero card stays dark**
@@ -181,6 +181,7 @@ Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 - Spending: buttons squish on press, "left today" counts down, a "−250 ₽" floats away.
 - Sheets spring up over a dimmed, blurred background; swipe down to close.
 - Insights bars grow from zero one by one; the selected glow and popup glide between bars.
+- The floating "−250 ₽" lasts ~0.9 s so it can be read; it never blocks the next tap.
 
 ### Version 2 build order
 1. Mockups on a design canvas (Today, Bills, Insights; dark and light; two fonts). User picks.

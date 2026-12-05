@@ -100,3 +100,24 @@ body {
   font-feature-settings: 'tnum' 1;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Sheets: the dimmed, blurred background fades in. */
+dialog[open]::backdrop {
+  animation: backdrop-in 220ms ease-out;
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Motion is decoration: switch it all off for people who ask their device for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
