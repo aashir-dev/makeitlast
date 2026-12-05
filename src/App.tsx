@@ -68,7 +68,7 @@ function App() {
           <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
           <>
-            <Home data={result.value} today={today} />
+            <Home data={result.value} today={today} onResult={onResult} />
             <button
               type="button"
               onClick={() => run(clearAll)}

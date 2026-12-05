@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { Result } from '../data/db'
+import { QuickSpend } from './Spending'
 import { calculateBudget, LATE_INCOME_ASSUMED_DAYS, type BudgetResult } from '../lib/budget'
 import type { ISODate } from '../lib/dates'
 import { nextIncomeDate, toBudgetInput, type AppData } from '../lib/model'
@@ -8,9 +10,10 @@ import { billReminders, dueText, shortDate } from '../lib/reminders'
 interface HomeProps {
   data: AppData
   today: ISODate
+  onResult: (r: Result<unknown>) => void
 }
 
-export function Home({ data, today }: HomeProps) {
+export function Home({ data, today, onResult }: HomeProps) {
   const budget = calculateBudget(toBudgetInput(data, today))
   const money = (minor: number) => formatMoney(minor, data.settings.currency)
 
@@ -18,6 +21,7 @@ export function Home({ data, today }: HomeProps) {
     <div className="space-y-6">
       <Banners data={data} today={today} budget={budget} money={money} />
       <SafeToday budget={budget} money={money} />
+      <QuickSpend data={data} today={today} onResult={onResult} />
       <LeftAfterBills budget={budget} money={money} />
     </div>
   )
