@@ -122,6 +122,7 @@ question. Bills are added afterwards. Demo data stays available from there and
 from Settings → Start over.
 
 ## Not in version 1
+(Insights, below under Design, was added after version 1.)
 Roommate splitting, document/visa deadlines, Russian language, Telegram bot,
 push notifications, AI advice, bank sync.
 
@@ -146,3 +147,41 @@ only; in the app every amount is entered and edited by the user:
 ## Design
 Mobile-first, one-hand use, large numbers, high contrast, light and dark mode.
 Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
+
+### Version 2 look: "wine and black" (agreed, not built yet)
+- **Dark (main):** page `#0A0A0B`, cards `#151517` with a `white/6%` border, a wine glow
+  (`#4A0E18` → page) behind the top of Today. Accent crimson `#E5383B`.
+- **Light:** page `#FAFAFA`, white cards with soft shadows; the **hero card stays dark**
+  wine and black.
+- **Red is the brand and "tap here" only** (main button, selected tab, selected chart bar),
+  never danger. **Warnings and late money use amber or soft gold.** Spending is white or
+  grey in lists; only incoming money gets a soft green `+`.
+- Big numbers dim the decimals (`970` + dim `.45 ₽`), with fixed-width digits. A font stored
+  in the app so it works offline (Manrope or Plus Jakarta Sans, chosen on the mockups).
+- **Layout:** top bar with a round Settings button (left) and a Late Money button (right).
+  Floating pill tab bar: **Today · Bills · Insights · Money**. Round quick-spend buttons.
+- **Icon:** the almost-full ring, in crimson on black with a wine glow.
+
+### Insights tab (monthly analytics)
+- Rounded bar chart of the last 6 months (Monthly / Weekly toggle). Tapping a bar makes it
+  glow crimson and shows total spent, daily average and biggest category.
+- **Saved vs last month**, spending by category, "days within your safe amount" ring,
+  bills vs everyday spending.
+- Pure functions in `src/lib/analytics.ts` with Vitest tests. The chart is drawn by hand
+  (no chart library). A kind empty state while there's little history.
+
+### Motion
+- Motion library (`motion`) for springs; plain CSS for simple fades. All under ~300 ms,
+  all off under `prefers-reduced-motion`, nothing slows down two-tap spending.
+- Tab change: slide from the tapped tab's side + fade; the tab highlight pill glides.
+- Today scroll: the hero card shrinks into a slim sticky bar ("970 ₽ safe today").
+- Spending: buttons squish on press, "left today" counts down, a "−250 ₽" floats away.
+- Sheets spring up over a dimmed, blurred background; swipe down to close.
+- Insights bars grow from zero one by one; the selected glow and popup glide between bars.
+
+### Version 2 build order
+1. Mockups on a design canvas (Today, Bills, Insights; dark and light; two fonts). User picks.
+2. Theme in the app: colors, font, cards, buttons, tab bar, icon.
+3. Insights: `analytics.ts` + tests, then the screen.
+4. Animations.
+5. New screenshots, README, deploy.
