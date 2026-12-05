@@ -163,6 +163,16 @@ Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
   Floating pill tab bar: **Today · Bills · Insights · Money**. Round quick-spend buttons.
 - **Icon:** the almost-full ring, in crimson on black with a wine glow.
 
+### Aura (signature glow)
+- `.aura` in `src/index.css`: a mesh gradient of blurred blobs (royal and electric blue,
+  violet, pink-red, orange, warm white, cyan) with film grain. Pure CSS: layered
+  radial-gradients, `filter: blur()` and an inline SVG noise overlay; no image file.
+  Tunable with `--aura-blur`, `--aura-grain`, `--aura-x`, `--aura-y`.
+- Used on the safe-to-spend card only; the rest of the UI stays calm. Keep the white
+  core out from under text (Today uses `--aura-y: 28%`).
+- `aura-test.html` (dev only, not built) compares it with `reference/aura.png`, which is
+  kept out of git.
+
 ### Insights tab (monthly analytics)
 - Rounded bar chart of the last 6 months (Monthly / Weekly toggle). Tapping a bar makes it
   glow crimson and shows total spent, daily average and biggest category.

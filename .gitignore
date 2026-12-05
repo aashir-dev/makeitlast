@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 coverage
+
+# Design references (images by others), only for the dev aura test page
+reference/

@@ -100,8 +100,7 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
           </motion.div>
         )}
       </AnimatePresence>
-      <section ref={ref} aria-labelledby="safe-today" className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-5 pt-5 pb-8 text-white">
-        <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
+      <section ref={ref} aria-labelledby="safe-today" className="aura -mx-5 -mt-5 rounded-b-[36px] px-5 pt-5 pb-8 text-white [--aura-y:28%]">
         <div className="relative flex items-center justify-between">
           <button type="button" onClick={onOpenSettings} aria-label="Settings" className={roundButton}>
             <SettingsIcon />
@@ -113,17 +112,17 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
         </div>
 
         <motion.div style={still ? undefined : { scale, opacity }} className="relative mt-7 flex origin-top flex-col items-center text-center">
-          <h2 id="safe-today" className="font-medium text-zinc-300">
+          <h2 id="safe-today" className="font-medium text-white/85">
             Safe to spend today
           </h2>
           <p
-            className={`mt-2 leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
+            className={`mt-2 leading-none font-extrabold [text-shadow:0_2px_28px_rgb(19_16_31/0.5)] tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
             data-testid="safe-today"
             aria-label={text}
           >
             {main}
-            {decimals && <span className="text-zinc-500">{decimals}</span>}
-            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-zinc-300">{rest.trim()}</span>}
+            {decimals && <span className="text-white/65">{decimals}</span>}
+            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-white/85">{rest.trim()}</span>}
           </p>
           {spentToday > 0 && (
             <p className="mt-4 text-lg tabular-nums">
@@ -132,18 +131,18 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
                   <span className="font-bold">
                     <CountingMoney value={leftToday} format={money} />
                   </span>{' '}
-                  left today <span className="text-zinc-400">· spent {money(spentToday)}</span>
+                  left today <span className="text-white/70">· spent {money(spentToday)}</span>
                 </>
               ) : (
                 <>
                   Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
-                  <span className="block text-base text-zinc-400">That's okay: the next days adjust automatically.</span>
+                  <span className="block text-base text-white/70">That's okay: the next days adjust automatically.</span>
                 </>
               )}
             </p>
           )}
           {!needsPeriod && untilDate && (
-            <p className="mt-4 rounded-full border border-white/10 bg-white/[0.07] px-4 py-2 text-sm text-zinc-300">
+            <p className="mt-4 rounded-full border border-white/10 bg-[#13101f]/40 px-4 py-2 text-sm backdrop-blur-md text-white/85">
               {daysLeft === 1 ? 'For today' : `Per day · ${daysLeft} days until ${shortDate(untilDate)}`}
             </p>
           )}

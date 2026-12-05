@@ -121,3 +121,72 @@ dialog[open]::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * The aura: the app's signature glow. A mesh gradient of soft, blurred blobs
+ * (royal and electric blue, violet, pink-red, orange, warm white, cyan) with
+ * fine film grain on top. Pure CSS: layered radial-gradients, filter: blur()
+ * and an inline SVG noise texture, so no image file ships with the app.
+ *
+ * Use on a container: <section className="aura">…</section>. Content inside
+ * sits above the glow. The blob layout follows the reference: a warm-white
+ * core, warm colours arcing over it, a cyan band below and deep blue at the
+ * bottom, with a navy shadow at the top right.
+ */
+.aura {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Deep navy that darkens to near-black at the edges, so the glow looks lit from inside. */
+  background: radial-gradient(75% 65% at 45% 48%, #1c1f8f 0%, #141249 50%, #0b0916 100%);
+}
+.aura::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  /*
+   * Tilted, so the long blobs run diagonally like the streaks in the reference.
+   * --aura-x / --aura-y move the whole glow, e.g. to keep the white core out
+   * from under text.
+   */
+  transform: translate(var(--aura-x, 0), var(--aura-y, 0)) rotate(-18deg);
+  filter: blur(var(--aura-blur, 12px)) saturate(1.35);
+  background:
+    /* warm-white core, a long diagonal streak */
+    radial-gradient(28.6% 12.1% at 45.7% 47.9%, #fffcf7 0%, #fffcf7 50%, transparent 85%),
+    radial-gradient(21.4% 7.1% at 41.4% 55.0%, #e2fbfe 0%, #e2fbfe 45%, transparent 85%),
+    /* warm band arcing over the core */
+    radial-gradient(25.7% 7.9% at 50.0% 38.6%, #ffc08a 0%, #ffc08a 40%, transparent 85%),
+    radial-gradient(19.3% 7.1% at 55.7% 32.1%, #ff3412 0%, #ff3412 45%, transparent 85%),
+    radial-gradient(15.0% 7.1% at 42.9% 32.1%, #ff3a78 0%, #ff3a78 45%, transparent 85%),
+    radial-gradient(12.1% 8.6% at 32.9% 40.7%, #ff4d64 0%, #ff4d64 40%, transparent 85%),
+    /* left edge: magenta, violet, royal blue */
+    radial-gradient(7.9% 15.0% at 25.0% 47.1%, #d746e0 0%, #d746e0 40%, transparent 85%),
+    radial-gradient(13.6% 6.4% at 37.9% 24.3%, #a65cff 0%, #a65cff 40%, transparent 85%),
+    radial-gradient(12.1% 9.3% at 26.4% 29.3%, #2f55ff 0%, #2f55ff 45%, transparent 85%),
+    /* right side: navy shadow, periwinkle, pink-violet edge glow */
+    radial-gradient(15.7% 12.9% at 72.1% 27.9%, #0b0920 0%, #0b0920 50%, transparent 85%),
+    radial-gradient(10.7% 10.7% at 67.1% 45.7%, #7468ff 0%, #7468ff 40%, transparent 85%),
+    radial-gradient(6.4% 16.4% at 75.7% 57.1%, #ff40c0 0%, #ff40c0 40%, transparent 85%),
+    /* cyan to azure band under the core */
+    radial-gradient(27.1% 6.1% at 40.0% 61.4%, #00d0ff 0%, #00d0ff 50%, transparent 85%),
+    radial-gradient(17.1% 6.1% at 59.3% 62.9%, #0068ff 0%, #0068ff 50%, transparent 85%),
+    /* deep blue base fading to black at the bottom */
+    radial-gradient(51.4% 12.1% at 46.4% 86.4%, #08060f 0%, #08060f 50%, transparent 85%),
+    radial-gradient(31.4% 8.6% at 42.9% 70.7%, #1a2cff 0%, #1a2cff 45%, transparent 85%),
+    radial-gradient(15.7% 7.9% at 65.7% 71.4%, #5a22ff 0%, #5a22ff 40%, transparent 85%),
+    /* underlay: fills the gaps between colours with blue-violet, so the glow blends */
+    radial-gradient(32.9% 27.1% at 48.6% 48.6%, #3a2be6 0%, #3a2be6 35%, transparent 85%);
+}
+/* Fine film grain over the glow. */
+.aura::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--aura-grain, 0.55);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 2.4 -0.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
