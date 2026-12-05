@@ -6,10 +6,12 @@ import { downloadFile } from '../lib/download'
 import { billsToIcs } from '../lib/ics'
 import { newId, nextDueAfterPaying, toBudgetInput, type AppData, type Bill } from '../lib/model'
 import { formatMoney, formatNumber, parseMoney } from '../lib/money'
-import { dueText, repeatText, shortDate } from '../lib/reminders'
+import { dueText, shortDate } from '../lib/reminders'
 import { calculateBudget } from '../lib/budget'
 import { Button, CheckField, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
+import { ScreenHeader } from '../ui/ScreenHeader'
+import { BillIcon, CalendarDownIcon, CheckIcon, PlusIcon } from '../ui/icons'
 
 type Open =
   | { kind: 'none' }
@@ -31,7 +33,9 @@ export function Bills({ data, today, onResult }: BillsProps) {
   const money = (minor: number) => formatMoney(minor, currency)
 
   // Used when the student doesn't know a bill's due date.
-  const assumed = assumedDueDate(today, calculateBudget(toBudgetInput(data, today)).untilDate)
+  const budget = calculateBudget(toBudgetInput(data, today))
+  const assumed = assumedDueDate(today, budget.untilDate)
+  const dueBeforeIncome = budget.timeline.reduce((sum, t) => sum + t.amount, 0)
 
   const unpaid = data.bills.filter((b) => !b.paid)
   const paid = data.bills.filter((b) => b.paid)
@@ -42,18 +46,32 @@ export function Bills({ data, today, onResult }: BillsProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-semibold">Bills</h2>
-        <Button onClick={() => setOpen({ kind: 'add' })}>Add bill</Button>
-      </div>
+      <ScreenHeader
+        title="Bills"
+        action={
+          <Button onClick={() => setOpen({ kind: 'add' })} className="flex items-center gap-1.5 pl-4">
+            <PlusIcon className="size-[18px]" />
+            Add bill
+          </Button>
+        }
+      />
 
       {unpaid.length === 0 ? (
-        <p className="rounded-3xl bg-slate-100 p-6 text-slate-600 dark:bg-slate-900 dark:text-slate-400">
+        <p className="rounded-[28px] bg-raised p-6 text-muted">
           No bills yet. Add things you pay regularly, like dorm, metro pass, mobile or VPN, so they're
           set aside before your daily amount.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <>
+        {budget.untilDate && (
+          <section className="relative overflow-hidden rounded-[28px] bg-night px-5 py-5 text-white">
+            <div aria-hidden="true" className="wine-glow pointer-events-none absolute -top-24 -right-24 h-64 w-80" />
+            <p className="relative text-sm text-zinc-300">Due before {shortDate(budget.untilDate)}</p>
+            <p className="relative mt-1 text-[34px] leading-tight font-extrabold tracking-tight tabular-nums">{money(dueBeforeIncome)}</p>
+            <p className="relative mt-1 text-sm text-zinc-400">Already set aside from your daily amount</p>
+          </section>
+        )}
+        <ul className="card px-4 py-1">
           {unpaid.map((bill) => (
             <BillRow
               key={bill.id}
@@ -65,28 +83,30 @@ export function Bills({ data, today, onResult }: BillsProps) {
             />
           ))}
         </ul>
+        </>
       )}
 
       {unpaid.length > 0 && (
-        <section className="rounded-3xl border border-slate-200 p-5 dark:border-slate-800">
-          <h3 className="font-semibold">Get reminders in your calendar</h3>
-          <p className="mt-1 text-slate-600 dark:text-slate-400">
-            Downloads a calendar file with your bills and their reminders. Open it to add them to Google
-            or Apple Calendar, which will notify you. Download again after you change bills.
-          </p>
-          <Button variant="secondary" className="mt-4 w-full" onClick={exportCalendar}>
-            Export bills to calendar
-          </Button>
-        </section>
+        <button type="button" onClick={exportCalendar} className="card flex w-full items-center gap-4 p-4 text-left active:scale-[0.99]">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-link">
+            <CalendarDownIcon />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-bold">Export bills to calendar</span>
+            <span className="mt-0.5 block text-sm text-muted">
+              Google or Apple Calendar will remind you. Export again after you change bills.
+            </span>
+          </span>
+        </button>
       )}
 
       {paid.length > 0 && (
         <section>
-          <h3 className="mb-3 font-semibold text-slate-600 dark:text-slate-400">Paid one-time bills</h3>
+          <h3 className="mb-3 font-bold text-muted">Paid one-time bills</h3>
           <ul className="space-y-2">
             {paid.map((bill) => (
-              <li key={bill.id} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-900/50">
-                <span className="min-w-0 truncate text-slate-600 dark:text-slate-400">
+              <li key={bill.id} className="flex items-center justify-between gap-3 rounded-2xl bg-raised px-4 py-3">
+                <span className="min-w-0 truncate text-muted">
                   {bill.name} · {money(bill.amount)} · {shortDate(bill.dueDate)}
                 </span>
                 <Button variant="quiet" className="shrink-0 px-2 py-1 text-sm" onClick={() => setOpen({ kind: 'delete', bill })}>
@@ -138,8 +158,8 @@ export function Bills({ data, today, onResult }: BillsProps) {
       <Sheet open={open.kind === 'delete'} title="Delete this bill?" onClose={close}>
         {open.kind === 'delete' && (
           <>
-            <p className="text-slate-600 dark:text-slate-400">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{open.bill.name}</span> will be
+            <p className="text-muted">
+              <span className="font-semibold text-ink">{open.bill.name}</span> will be
               removed. Payments you already made stay in your spending history.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3">
@@ -167,27 +187,40 @@ function BillRow({ bill, today, money, onPay, onEdit }: { bill: Bill; today: ISO
   const days = daysBetween(today, bill.dueDate)
   const soon = days < 0 || (bill.remindDaysBefore !== null && days <= bill.remindDaysBefore)
   return (
-    <li className="rounded-3xl border border-slate-200 p-4 dark:border-slate-800">
-      <button type="button" onClick={onEdit} className="block w-full text-left" aria-label={`Edit ${bill.name}`}>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 truncate text-lg font-semibold">{bill.name}</span>
-          <span className="shrink-0 text-lg font-semibold tabular-nums">{money(bill.amount)}</span>
-        </div>
-        <p className="mt-1 text-sm text-slate-500">
-          {bill.dateUnsure ? (
-            <span className="font-medium text-sky-800 dark:text-sky-300">~{shortDate(bill.dueDate)}, date not sure</span>
-          ) : (
-            <span className={soon ? 'font-medium text-amber-700 dark:text-amber-300' : ''}>
-              {shortDate(bill.dueDate)}, {dueText(days)}
-            </span>
-          )}{' '}
-          · {repeatText(bill.repeat)}
-          {bill.remindDaysBefore !== null && ` · remind ${bill.remindDaysBefore} ${bill.remindDaysBefore === 1 ? 'day' : 'days'} before`}
-        </p>
+    <li className="flex items-center gap-3 border-t border-line py-3.5 first:border-t-0">
+      <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Edit ${bill.name}`}>
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-raised">
+          <BillIcon name={bill.name} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate font-bold">{bill.name}</span>
+            <span className="shrink-0 font-semibold tabular-nums">{money(bill.amount)}</span>
+          </span>
+          <span className="mt-0.5 block text-sm text-muted">
+            {bill.dateUnsure ? (
+              <>
+                ~{shortDate(bill.dueDate)} ·{' '}
+                <span className="rounded-full border border-dashed border-line-strong px-2 text-ink">date not sure</span>
+              </>
+            ) : (
+              <>
+                <span className={soon ? 'font-semibold text-warn-ink' : ''}>
+                  {shortDate(bill.dueDate)} · {dueText(days)}
+                </span>
+              </>
+            )}
+          </span>
+        </span>
       </button>
-      <Button variant="secondary" className="mt-3 w-full" onClick={onPay}>
-        Mark as paid
-      </Button>
+      <button
+        type="button"
+        onClick={onPay}
+        aria-label={`Mark ${bill.name} as paid`}
+        className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink transition active:scale-90 active:bg-accent active:text-white"
+      >
+        <CheckIcon />
+      </button>
     </li>
   )
 }
@@ -217,7 +250,7 @@ function BillForm({ initial, currency, assumedDate, onSave, onCancel, onDelete }
       {!draft.dateUnsure && <DateField label="Next due date" value={draft.dueDate} onChange={set('dueDate')} error={errors.dueDate} />}
       <CheckField label="I'm not sure of the date" checked={draft.dateUnsure} onChange={set('dateUnsure')} />
       {draft.dateUnsure && (
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-muted">
           We'll count it as due around <span className="font-semibold">{shortDate(assumedDate)}</span>, so the money is set
           aside before your next income. Set the real date when you find out.
         </p>
@@ -294,7 +327,7 @@ function PayForm({ bill, today, currency, onPay, onCancel }: { bill: Bill; today
           error={error.next}
         />
       )}
-      {!nextDate && <p className="text-slate-600 dark:text-slate-400">This is a one-time bill, so it will move to “Paid”.</p>}
+      {!nextDate && <p className="text-muted">This is a one-time bill, so it will move to “Paid”.</p>}
       <div className="grid grid-cols-2 gap-3 pt-2">
         <Button variant="secondary" onClick={onCancel}>
           Cancel

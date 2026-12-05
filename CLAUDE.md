@@ -148,7 +148,7 @@ only; in the app every amount is entered and edited by the user:
 Mobile-first, one-hand use, large numbers, high contrast, light and dark mode.
 Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 
-### Version 2 look: "wine and black" (agreed, not built yet)
+### Version 2 look: "wine and black" (theme built; Insights and motion next)
 - **Dark (main):** page `#0A0A0B`, cards `#151517` with a `white/6%` border, a wine glow
   (`#4A0E18` → page) behind the top of Today. Accent crimson `#E5383B`.
 - **Light:** page `#FAFAFA`, white cards with soft shadows; the **hero card stays dark**

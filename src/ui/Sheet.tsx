@@ -34,18 +34,18 @@ export function Sheet({
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="sheet-title"
-      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-slate-950/50 sm:m-auto sm:max-w-md"
+      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md"
     >
       {open && (
-        <div className="max-h-[90dvh] overflow-y-auto rounded-t-3xl bg-white p-6 pb-8 text-slate-900 sm:rounded-3xl dark:bg-slate-900 dark:text-slate-100">
+        <div className="max-h-[90dvh] overflow-y-auto rounded-t-[32px] border-t border-line bg-card p-6 pb-8 text-ink sm:rounded-[32px] sm:border">
           <div className="mb-5 flex items-center justify-between gap-4">
-            <h2 id="sheet-title" className="text-xl font-semibold">
+            <h2 id="sheet-title" className="text-xl font-bold">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="-mr-2 rounded-full px-3 py-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="-mr-2 rounded-full bg-raised px-4 py-2 text-sm font-semibold text-muted"
             >
               Close
             </button>

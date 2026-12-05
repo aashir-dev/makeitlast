@@ -9,16 +9,16 @@ import { LateMoney } from './screens/LateMoney'
 import { MyMoney } from './screens/MyMoney'
 import { Settings } from './screens/Settings'
 import { Setup } from './screens/Setup'
+import { BillsIcon, MoneyIcon, TodayIcon } from './ui/icons'
 
 type Tab = 'home' | 'bills' | 'money' | 'settings' | 'late'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'home', label: 'Today' },
-  { id: 'bills', label: 'Bills' },
-  { id: 'money', label: 'Money' },
-  { id: 'settings', label: 'Settings' },
+const TABS: { id: Tab; label: string; Icon: typeof TodayIcon }[] = [
+  { id: 'home', label: 'Today', Icon: TodayIcon },
+  { id: 'bills', label: 'Bills', Icon: BillsIcon },
+  { id: 'money', label: 'Money', Icon: MoneyIcon },
 ]
-/** Screens reached by a link rather than the tab bar. */
-const ROUTES: Tab[] = [...TABS.map((t) => t.id), 'late']
+/** Settings and Late Money are opened from the buttons at the top of Today. */
+const ROUTES: Tab[] = [...TABS.map((t) => t.id), 'settings', 'late']
 
 /** The current tab lives in the URL hash (#bills), so back/forward and reload work. */
 function useTab(): [Tab, (t: Tab) => void] {
@@ -48,22 +48,24 @@ function App() {
   const ready = result?.ok && !isEmpty(result.value)
 
   return (
-    <div className="min-h-dvh bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <main className="mx-auto max-w-md px-5 pt-8 pb-32">
-        <header className="mb-6">
-          <h1 className="text-xl font-semibold">MakeItLast</h1>
-        </header>
+    <div className="min-h-dvh bg-page text-ink">
+      <main className="mx-auto max-w-md px-5 pt-5 pb-36">
+        {result === undefined && (
+          <header className="mb-6 flex h-11 items-center">
+            <h1 className="text-lg font-bold">MakeItLast</h1>
+          </header>
+        )}
 
         {error && (
-          <p role="alert" className="mb-4 rounded-2xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900">
+          <p role="alert" className="mb-4 rounded-2xl bg-warn-bg p-4 text-warn-ink ring-1 ring-warn-line">
             {error}
           </p>
         )}
 
         {result === undefined ? (
-          <p className="text-slate-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : !result.ok ? (
-          <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+          <p role="alert" className="rounded-2xl bg-warn-bg p-4 text-warn-ink">
             {result.error} If you're in private browsing, try a normal window.
           </p>
         ) : !ready ? (
@@ -73,11 +75,11 @@ function App() {
         ) : tab === 'late' ? (
           <LateMoney data={result.value} today={today} onResult={onResult} onBack={() => go('home')} />
         ) : tab === 'settings' ? (
-          <Settings data={result.value} today={today} onResult={onResult} />
+          <Settings data={result.value} today={today} onResult={onResult} onBack={() => go('home')} />
         ) : tab === 'money' ? (
           <MyMoney data={result.value} today={today} onResult={onResult} />
         ) : (
-          <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} onOpenBills={() => go('bills')} />
+          <Home data={result.value} today={today} onResult={onResult} onOpenLate={() => go('late')} onOpenBills={() => go('bills')} onOpenSettings={() => go('settings')} />
         )}
       </main>
 
@@ -86,27 +88,29 @@ function App() {
   )
 }
 
+/** Floating pill at the bottom; the current tab is a crimson pill with its label. */
 function TabBar({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-950/90"
-    >
-      <ul className="mx-auto flex max-w-md">
-        {TABS.map((t) => (
-          <li key={t.id} className="flex-1">
-            <button
-              type="button"
-              onClick={() => go(t.id)}
-              aria-current={tab === t.id ? 'page' : undefined}
-              className={`w-full py-4 text-base font-semibold ${
-                tab === t.id ? 'text-slate-900 dark:text-white' : 'text-slate-500'
-              }`}
-            >
-              {t.label}
-            </button>
-          </li>
-        ))}
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-page from-55% to-transparent px-6 pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <ul className="mx-auto flex h-16 max-w-sm gap-1 rounded-full border border-white/10 bg-nav p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        {TABS.map(({ id, label, Icon }) => {
+          const current = tab === id
+          return (
+            <li key={id} className="flex-1">
+              <button
+                type="button"
+                onClick={() => go(id)}
+                aria-current={current ? 'page' : undefined}
+                className={`flex h-full w-full items-center justify-center rounded-full font-bold transition ${
+                  current ? 'gap-1.5 bg-accent text-sm text-white' : 'flex-col gap-0.5 text-[11px] text-zinc-400 active:scale-95'
+                }`}
+              >
+                <Icon className={current ? 'size-[18px]' : 'size-5'} />
+                {label}
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

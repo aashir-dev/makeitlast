@@ -21,6 +21,7 @@ import {
 import { repeatText, shortDate } from '../lib/reminders'
 import { Button, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
+import { ScreenHeader } from '../ui/ScreenHeader'
 
 type Open =
   | { kind: 'none' }
@@ -59,13 +60,14 @@ export function MyMoney({ data, today, onResult }: Props) {
 
   return (
     <div className="space-y-8">
-      <h2 className="text-2xl font-semibold">My money</h2>
+      <ScreenHeader title="My money" />
 
-      <section className="rounded-3xl bg-slate-100 p-6 dark:bg-slate-900">
-        <p className="text-slate-600 dark:text-slate-400">You have</p>
-        <p className="mt-1 text-4xl font-bold tabular-nums">{money(budget.balance)}</p>
+      <section className="relative overflow-hidden rounded-[28px] bg-night p-6 text-white">
+        <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-16 -top-32 h-80" />
+        <p className="relative text-zinc-300">You have</p>
+        <p className="relative mt-1 text-[40px] leading-none font-extrabold tracking-tight tabular-nums">{money(budget.balance)}</p>
         {inGoals > 0 && (
-          <p className="mt-2 text-slate-600 tabular-nums dark:text-slate-400">
+          <p className="relative mt-3 text-zinc-300 tabular-nums">
             {money(inGoals)} of it is set aside in savings goals
           </p>
         )}
@@ -74,14 +76,14 @@ export function MyMoney({ data, today, onResult }: Props) {
       {/* ---- Income ---- */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <h3 className="text-xl font-semibold">Coming in</h3>
+          <h3 className="text-xl font-bold">Coming in</h3>
           <Button onClick={() => setOpen({ kind: 'income' })}>Add income</Button>
         </div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           Only money that has arrived counts. Expected income just sets the date your money needs to last until.
         </p>
         {expected.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-slate-300 p-5 text-slate-600 dark:border-slate-700 dark:text-slate-400">
+          <p className="rounded-[28px] border border-dashed border-line-strong p-5 text-muted">
             No income expected. Add your next stipend, salary or money from home.
           </p>
         ) : (
@@ -89,14 +91,14 @@ export function MyMoney({ data, today, onResult }: Props) {
             {expected.map((income) => {
               const days = daysBetween(today, income.date)
               return (
-                <li key={income.id} className="rounded-3xl border border-slate-200 p-4 dark:border-slate-800">
+                <li key={income.id} className="card p-4">
                   <button type="button" className="block w-full text-left" aria-label={`Edit ${income.name}`} onClick={() => setOpen({ kind: 'income', income })}>
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate text-lg font-semibold">{income.name}</span>
                       <span className="shrink-0 text-lg font-semibold tabular-nums">{money(income.amount)}</span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-500">
-                      <span className={days < 0 ? 'font-medium text-amber-700 dark:text-amber-300' : ''}>
+                    <p className="mt-1 text-sm text-muted">
+                      <span className={days < 0 ? 'font-medium text-warn-ink' : ''}>
                         {days < 0 ? `Expected ${shortDate(income.date)}, late` : days === 0 ? 'Expected today' : `Expected ${shortDate(income.date)}, in ${days} ${days === 1 ? 'day' : 'days'}`}
                       </span>{' '}
                       · {repeatText(income.repeat)}
@@ -115,14 +117,14 @@ export function MyMoney({ data, today, onResult }: Props) {
       {/* ---- Savings goals ---- */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <h3 className="text-xl font-semibold">Savings goals</h3>
+          <h3 className="text-xl font-bold">Savings goals</h3>
           <Button variant="secondary" onClick={() => setOpen({ kind: 'goal' })}>
             Add goal
           </Button>
         </div>
-        <p className="text-sm text-slate-500">Money in goals is kept out of your daily amount.</p>
+        <p className="text-sm text-muted">Money in goals is kept out of your daily amount.</p>
         {data.goals.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-slate-300 p-5 text-slate-600 dark:border-slate-700 dark:text-slate-400">
+          <p className="rounded-[28px] border border-dashed border-line-strong p-5 text-muted">
             No goals yet. Saving for a jacket, a trip home or an emergency fund? Add it here.
           </p>
         ) : (
@@ -130,25 +132,25 @@ export function MyMoney({ data, today, onResult }: Props) {
             {data.goals.map((goal) => {
               const pct = goalProgress(goal)
               return (
-                <li key={goal.id} className="rounded-3xl border border-slate-200 p-4 dark:border-slate-800">
+                <li key={goal.id} className="card p-4">
                   <button type="button" className="block w-full text-left" aria-label={`Edit ${goal.name}`} onClick={() => setOpen({ kind: 'goal', goal })}>
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate text-lg font-semibold">{goal.name}</span>
-                      <span className="shrink-0 text-sm text-slate-500 tabular-nums">
+                      <span className="shrink-0 text-sm text-muted tabular-nums">
                         {money(goal.saved)} of {money(goal.target)}
                       </span>
                     </div>
                     <div
-                      className="mt-3 h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+                      className="mt-3 h-3 overflow-hidden rounded-full bg-raised"
                       role="progressbar"
                       aria-valuenow={pct}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-label={`${goal.name}: ${pct}% saved`}
                     >
-                      <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                     </div>
-                    {pct === 100 && <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">Goal reached</p>}
+                    {pct === 100 && <p className="mt-2 text-sm font-medium text-good">Goal reached</p>}
                   </button>
                   <div className="mt-3 grid grid-cols-2 gap-3">
                     <Button variant="secondary" onClick={() => setOpen({ kind: 'move', goal, direction: 'in' })}>
@@ -168,13 +170,13 @@ export function MyMoney({ data, today, onResult }: Props) {
       {/* ---- History ---- */}
       {received.length > 0 && (
         <section>
-          <h3 className="mb-3 font-semibold text-slate-600 dark:text-slate-400">Recently received</h3>
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <h3 className="mb-3 font-bold text-muted">Recently received</h3>
+          <ul className="divide-y divide-line">
             {received.map((income) => (
               <li key={income.id}>
                 <button type="button" className="flex w-full items-baseline justify-between gap-3 py-3 text-left" onClick={() => setOpen({ kind: 'income', income })}>
                   <span className="min-w-0 truncate">
-                    {income.name} <span className="text-sm text-slate-500">· {shortDate(income.date)}</span>
+                    {income.name} <span className="text-sm text-muted">· {shortDate(income.date)}</span>
                   </span>
                   <span className="shrink-0 font-medium tabular-nums">+{money(income.amount)}</span>
                 </button>
@@ -249,8 +251,8 @@ export function MyMoney({ data, today, onResult }: Props) {
       <Sheet open={open.kind === 'delete'} title={open.kind === 'delete' && open.what === 'goal' ? 'Delete this goal?' : 'Delete this income?'} onClose={close}>
         {open.kind === 'delete' && (
           <>
-            <p className="text-slate-600 dark:text-slate-400">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{open.name}</span> will be removed.
+            <p className="text-muted">
+              <span className="font-semibold text-ink">{open.name}</span> will be removed.
               {open.what === 'goal'
                 ? ' The money in it goes back into your daily amount.'
                 : ' If it was received, your balance goes down by that amount.'}
@@ -325,7 +327,7 @@ function IncomeForm({ initial, currency, onSave, onCancel, onDelete }: {
       />
       {d.repeat === 'everyNDays' && <NumberField label="Every how many days?" value={d.everyDays} onChange={set('everyDays')} error={errors.everyDays} />}
       {isReceived && d.repeat !== 'once' && !onDelete && (
-        <p className="text-sm text-slate-500">The next payment will be added as expected.</p>
+        <p className="text-sm text-muted">The next payment will be added as expected.</p>
       )}
       <FormButtons onCancel={onCancel} submit="Save" onDelete={onDelete} deleteLabel="Delete this income" />
     </form>
@@ -347,7 +349,7 @@ function ReceiveForm({ income, currency, onReceive, onCancel }: { income: Income
     >
       <MoneyField label="Amount that arrived" value={text} onChange={setText} currency={currency} error={error} hint="Change it if you got a different amount." />
       {income.repeat.kind !== 'once' && (
-        <p className="text-slate-600 dark:text-slate-400">The next one will be added as expected ({repeatText(income.repeat).toLowerCase()}).</p>
+        <p className="text-muted">The next one will be added as expected ({repeatText(income.repeat).toLowerCase()}).</p>
       )}
       <FormButtons onCancel={onCancel} submit="Add to my money" />
     </form>

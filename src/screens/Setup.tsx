@@ -76,9 +76,11 @@ export function Setup({ today, onResult, onDemo }: Props) {
 
   return (
     <div className="space-y-6">
-      <section>
-        <h2 className="text-2xl font-semibold">How much can I safely spend today?</h2>
-        <p className="mt-2 text-slate-600 dark:text-slate-400">
+      <section className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-6 pt-6 pb-9 text-white">
+        <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
+        <h1 className="relative text-lg font-bold">MakeItLast</h1>
+        <h2 className="relative mt-8 text-[32px] leading-tight font-extrabold tracking-tight">How much can I safely spend today?</h2>
+        <p className="relative mt-3 text-zinc-300">
           Answer a few questions and MakeItLast works it out. Everything stays on this device: no account, no bank
           connection.
         </p>
@@ -94,8 +96,8 @@ export function Setup({ today, onResult, onDemo }: Props) {
         <SelectField label="Currency" value={currency} onChange={setCurrency} options={CURRENCIES} />
         <MoneyField label="How much money do you have right now?" value={money} onChange={setMoney} currency={currency} error={errors.money} hint="Cash plus cards, roughly is fine." />
 
-        <fieldset className="space-y-4 rounded-3xl border border-slate-200 p-4 dark:border-slate-800">
-          <legend className="px-1 font-semibold">Your next money</legend>
+        <fieldset className="space-y-4 card p-4">
+          <legend className="float-left mb-4 w-full text-lg font-bold">Your next money</legend>
           <SelectField
             label="Do you know when your next money comes?"
             value={knowsDate}
@@ -118,18 +120,18 @@ export function Setup({ today, onResult, onDemo }: Props) {
 
         <MoneyField label="How much do you need for food each day? (optional)" value={food} onChange={setFood} currency={currency} error={errors.food} hint="We'll gently warn you if your daily amount drops below this." />
 
-        <fieldset className="rounded-3xl border border-slate-200 p-4 dark:border-slate-800">
-          <legend className="px-1 font-semibold">Medical insurance</legend>
+        <fieldset className="card p-4">
+          <legend className="float-left mb-4 w-full text-lg font-bold">Medical insurance</legend>
           <MedicalFields draft={medical} onChange={setMedical} currency={currency} error={errors.medical} />
         </fieldset>
 
         <Button type="submit" className="w-full py-4 text-lg">
           Show my daily amount
         </Button>
-        <p className="text-center text-sm text-slate-500">You can add bills next, and change any of this later in Settings.</p>
+        <p className="text-center text-sm text-muted">You can add bills next, and change any of this later in Settings.</p>
       </form>
 
-      <button type="button" onClick={onDemo} className="w-full py-3 text-slate-500 underline-offset-4 hover:underline">
+      <button type="button" onClick={onDemo} className="w-full py-3 text-muted underline-offset-4 hover:underline">
         Just looking? Try it with demo data
       </button>
     </div>

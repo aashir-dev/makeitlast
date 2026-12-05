@@ -30,7 +30,7 @@ export function MedicalFields({ draft, onChange, currency, error }: { draft: Med
               { value: 'monthly', label: 'Every month' },
             ]}
           />
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             It's added as a bill. If it's due after your next income, a savings goal is added too, so the payment doesn't
             come as a surprise.
           </p>

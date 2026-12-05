@@ -4,8 +4,9 @@ import { QuickSpend } from './Spending'
 import { calculateBudget, LATE_INCOME_ASSUMED_DAYS, type BudgetResult } from '../lib/budget'
 import type { ISODate } from '../lib/dates'
 import { nextIncomeDate, toBudgetInput, type AppData } from '../lib/model'
-import { formatMoney } from '../lib/money'
+import { formatMoney, splitAmount } from '../lib/money'
 import { billDate, billReminders, dueText, shortDate, unsureBills } from '../lib/reminders'
+import { BellIcon, BillIcon, ClockIcon, SettingsIcon } from '../ui/icons'
 
 interface HomeProps {
   data: AppData
@@ -13,27 +14,27 @@ interface HomeProps {
   onResult: (r: Result<unknown>) => void
   onOpenLate: () => void
   onOpenBills: () => void
+  onOpenSettings: () => void
 }
 
-export function Home({ data, today, onResult, onOpenLate, onOpenBills }: HomeProps) {
+export function Home({ data, today, onResult, onOpenLate, onOpenBills, onOpenSettings }: HomeProps) {
   const budget = calculateBudget(toBudgetInput(data, today))
   const money = (minor: number) => formatMoney(minor, data.settings.currency)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <Hero budget={budget} money={money} onOpenLate={onOpenLate} onOpenSettings={onOpenSettings} />
       <Banners data={data} today={today} budget={budget} money={money} onOpenLate={onOpenLate} onOpenBills={onOpenBills} />
-      <SafeToday budget={budget} money={money} />
       <QuickSpend data={data} today={today} onResult={onResult} />
       <LeftAfterBills budget={budget} money={money} unsureIds={new Set(unsureBills(data.bills).map((b) => b.id))} />
       {nextIncomeDate(data.incomes) && !budget.incomeLate && (
-        <button
-          type="button"
-          onClick={onOpenLate}
-          className="w-full rounded-3xl border border-slate-200 p-5 text-left dark:border-slate-800"
-        >
-          <span className="block font-semibold">What if my money is late?</span>
-          <span className="mt-1 block text-slate-600 dark:text-slate-400">
-            See how long your money lasts and which bills can wait.
+        <button type="button" onClick={onOpenLate} className="card flex w-full items-center gap-4 p-5 text-left active:scale-[0.99]">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-link">
+            <ClockIcon />
+          </span>
+          <span>
+            <span className="block font-bold">What if my money is late?</span>
+            <span className="mt-0.5 block text-sm text-muted">See how long your money lasts and which bills can wait.</span>
           </span>
         </button>
       )}
@@ -45,43 +46,64 @@ type Money = (minor: number) => string
 
 /** Keeps the big number on one line on a phone: smaller text for longer amounts. */
 function bigNumberSize(text: string): string {
-  if (text.length <= 8) return 'text-6xl'
-  if (text.length <= 11) return 'text-5xl'
-  return 'text-4xl'
+  if (text.length <= 9) return 'text-[68px]'
+  if (text.length <= 12) return 'text-[52px]'
+  return 'text-[40px]'
 }
 
-function SafeToday({ budget, money }: { budget: BudgetResult; money: Money }) {
+/** The dark top card: Settings and Late Money buttons, and today's safe amount. */
+function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetResult; money: Money; onOpenLate: () => void; onOpenSettings: () => void }) {
   const { safeToday, spentToday, leftToday, daysLeft, untilDate, needsPeriod } = budget
+  const text = money(safeToday)
+  const { main, decimals, rest } = splitAmount(text)
+  const roundButton = 'grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.08] text-white active:scale-95'
   return (
-    <section aria-labelledby="safe-today" className="rounded-3xl bg-slate-100 p-6 dark:bg-slate-900">
-      <h2 id="safe-today" className="text-base font-medium text-slate-600 dark:text-slate-400">
-        Safe to spend today
-      </h2>
-      <p className={`mt-2 font-bold tracking-tight whitespace-nowrap tabular-nums ${bigNumberSize(money(safeToday))}`} data-testid="safe-today">
-        {money(safeToday)}
-      </p>
-      {spentToday > 0 && (
-        <p className="mt-3 text-lg tabular-nums">
-          {leftToday >= 0 ? (
-            <>
-              <span className="font-semibold">{money(leftToday)}</span> left today ·{' '}
-              <span className="text-slate-600 dark:text-slate-400">spent {money(spentToday)}</span>
-            </>
-          ) : (
-            <>
-              Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
-              <span className="text-slate-600 dark:text-slate-400">
-                That's okay: the next days adjust automatically.
-              </span>
-            </>
-          )}
+    <section aria-labelledby="safe-today" className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-5 pt-5 pb-8 text-white">
+      <div aria-hidden="true" className="wine-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
+      <div className="relative flex items-center justify-between">
+        <button type="button" onClick={onOpenSettings} aria-label="Settings" className={roundButton}>
+          <SettingsIcon />
+        </button>
+        <h1 className="text-lg font-bold">MakeItLast</h1>
+        <button type="button" onClick={onOpenLate} aria-label="Late Money Mode" className={roundButton}>
+          <ClockIcon />
+        </button>
+      </div>
+
+      <div className="relative mt-7 flex flex-col items-center text-center">
+        <h2 id="safe-today" className="font-medium text-zinc-300">
+          Safe to spend today
+        </h2>
+        <p
+          className={`mt-2 leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
+          data-testid="safe-today"
+          aria-label={text}
+        >
+          {main}
+          {decimals && <span className="text-zinc-500">{decimals}</span>}
+          {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-zinc-300">{rest.trim()}</span>}
         </p>
-      )}
-      {!needsPeriod && untilDate && (
-        <p className="mt-3 text-slate-600 dark:text-slate-400">
-          {daysLeft === 1 ? 'For today' : `Per day for ${daysLeft} days`}, until {shortDate(untilDate)}
-        </p>
-      )}
+        {spentToday > 0 && (
+          <p className="mt-4 text-lg tabular-nums">
+            {leftToday >= 0 ? (
+              <>
+                <span className="font-bold">{money(leftToday)}</span> left today{' '}
+                <span className="text-zinc-400">· spent {money(spentToday)}</span>
+              </>
+            ) : (
+              <>
+                Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
+                <span className="block text-base text-zinc-400">That's okay: the next days adjust automatically.</span>
+              </>
+            )}
+          </p>
+        )}
+        {!needsPeriod && untilDate && (
+          <p className="mt-4 rounded-full border border-white/10 bg-white/[0.07] px-4 py-2 text-sm text-zinc-300">
+            {daysLeft === 1 ? 'For today' : `Per day · ${daysLeft} days until ${shortDate(untilDate)}`}
+          </p>
+        )}
+      </div>
     </section>
   )
 }
@@ -89,38 +111,41 @@ function SafeToday({ budget, money }: { budget: BudgetResult; money: Money }) {
 function LeftAfterBills({ budget, money, unsureIds }: { budget: BudgetResult; money: Money; unsureIds: Set<string> }) {
   const { balance, leftAfterAllBills, timeline, untilDate } = budget
   return (
-    <section aria-labelledby="after-bills" className="rounded-3xl border border-slate-200 p-6 dark:border-slate-800">
+    <section aria-labelledby="after-bills" className="card px-5 pt-5 pb-2">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="after-bills" className="text-base font-medium text-slate-600 dark:text-slate-400">
+        <h2 id="after-bills" className="font-bold">
           Left after all bills
         </h2>
-        <span className="text-sm text-slate-500 tabular-nums">You have {money(balance)}</span>
+        <span className="text-sm text-muted tabular-nums">You have {money(balance)}</span>
       </div>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">{money(leftAfterAllBills)}</p>
+      <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">{money(leftAfterAllBills)}</p>
 
       {timeline.length > 0 ? (
-        <ol className="mt-5 space-y-3">
+        <ol className="mt-3">
           {timeline.map((t) => (
             <li
               key={`${t.billId}-${t.dueDate}`}
-              className="flex items-center gap-3 border-t border-slate-200 pt-3 tabular-nums dark:border-slate-800"
+              className="flex items-center gap-3 border-t border-line py-3 tabular-nums"
             >
+              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised">
+                <BillIcon name={t.name} className="size-[18px]" />
+              </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{t.name}</p>
-                <p className="text-sm text-slate-500">
+                <p className="truncate font-semibold">{t.name}</p>
+                <p className="text-sm text-muted">
                   {billDate(t.dueDate, unsureIds.has(t.billId))} · {money(t.amount)}
                   {unsureIds.has(t.billId) && ' · date not sure'}
                 </p>
               </div>
               <p className="shrink-0 text-right">
-                <span className="font-semibold">{money(t.leftAfter)}</span>
-                <span className="block text-sm text-slate-500">left</span>
+                <span className="font-bold">{money(t.leftAfter)}</span>
+                <span className="block text-sm text-muted">left</span>
               </p>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="mt-4 text-slate-600 dark:text-slate-400">
+        <p className="mt-3 mb-3 text-muted">
           {untilDate ? `No bills due before ${shortDate(untilDate)}.` : 'No bills to show yet.'}
         </p>
       )}
@@ -146,7 +171,7 @@ function Banners({ data, today, budget, money, onOpenLate, onOpenBills }: Banner
       <Banner key="late" tone="warn" title="Your income is late">
         It was expected on {shortDate(expectedOn)}. Until it arrives, the numbers assume it comes in{' '}
         {LATE_INCOME_ASSUMED_DAYS} days.
-        <button type="button" onClick={onOpenLate} className="mt-3 block w-full rounded-xl bg-amber-100 py-2.5 font-semibold dark:bg-amber-900/60">
+        <button type="button" onClick={onOpenLate} className="mt-3 block w-full rounded-full bg-warn-chip py-2.5 font-bold">
           Plan for longer in Late Money Mode
         </button>
       </Banner>,
@@ -189,7 +214,7 @@ function Banners({ data, today, budget, money, onOpenLate, onOpenBills }: Banner
 
   for (const { bill, daysUntil } of billReminders(data.bills, today)) {
     banners.push(
-      <Banner key={`bill-${bill.id}`} tone={daysUntil < 0 ? 'warn' : 'info'}>
+      <Banner key={`bill-${bill.id}`} tone="warn" icon={<BellIcon className="size-[18px]" />}>
         <span className="font-semibold">{bill.name}</span> {money(bill.amount)} is {dueText(daysUntil)}.
       </Banner>,
     )
@@ -203,7 +228,7 @@ function Banners({ data, today, budget, money, onOpenLate, onOpenBills }: Banner
       <Banner key="unsure" tone="info" title={`When ${unsure.length === 1 ? 'is' : 'are'} ${list} due?`}>
         You weren't sure of the date, so {unsure.length === 1 ? "it's" : "they're"} counted as due around{' '}
         {shortDate(unsure[0].dueDate)} to keep the money aside. Set the real date when you find out.
-        <button type="button" onClick={onOpenBills} className="mt-3 block w-full rounded-xl bg-sky-100 py-2.5 font-semibold dark:bg-sky-900/60">
+        <button type="button" onClick={onOpenBills} className="mt-3 block w-full rounded-full bg-accent py-2.5 font-bold text-white">
           Set the date in Bills
         </button>
       </Banner>,
@@ -218,15 +243,20 @@ function Banners({ data, today, budget, money, onOpenLate, onOpenBills }: Banner
   )
 }
 
-function Banner({ tone, title, children }: { tone: 'warn' | 'info'; title?: string; children: ReactNode }) {
-  const style =
-    tone === 'warn'
-      ? 'bg-amber-50 text-amber-950 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900'
-      : 'bg-sky-50 text-sky-950 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-100 dark:ring-sky-900'
+/** Warnings are amber (never red); information uses a plain card. */
+function Banner({ tone, title, icon, children }: { tone: 'warn' | 'info'; title?: string; icon?: ReactNode; children: ReactNode }) {
+  const style = tone === 'warn' ? 'bg-warn-bg text-warn-ink ring-warn-line' : 'bg-card text-ink ring-line shadow-[var(--card-shadow)]'
   return (
-    <div className={`rounded-2xl p-4 ring-1 ${style}`}>
-      {title && <p className="font-semibold">{title}</p>}
-      <div className={title ? 'mt-1' : ''}>{children}</div>
+    <div className={`flex gap-3 rounded-[22px] p-4 ring-1 ${style}`}>
+      {icon && (
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-warn-chip">
+          {icon}
+        </span>
+      )}
+      <div className={`min-w-0 flex-1 ${icon && !title ? 'self-center' : ''}`}>
+        {title && <p className="font-bold">{title}</p>}
+        <div className={title ? 'mt-1' : ''}>{children}</div>
+      </div>
     </div>
   )
 }

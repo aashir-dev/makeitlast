@@ -1,1 +1,102 @@
 @import 'tailwindcss';
+/* Manrope ships inside the app (no Google request), so it works offline. */
+@import '@fontsource-variable/manrope';
+
+/*
+ * "Wine and black" theme. Semantic colors switch with light/dark mode:
+ * use bg-page, bg-card, bg-raised, text-ink, text-muted, border-line, …
+ * The hero card (bg-night) stays dark in both modes.
+ */
+:root {
+  color-scheme: light;
+  --page: #f4f4f5;
+  --card: #ffffff;
+  --raised: #f1f1f3;
+  --field: #ffffff;
+  --line: rgb(0 0 0 / 0.07);
+  --line-strong: rgb(0 0 0 / 0.14);
+  --ink: #18181b;
+  --muted: #5f5f68;
+  --link: #c81e2b;
+  --good: #15803d;
+  --warn-bg: #fffbeb;
+  --warn-line: #fde68a;
+  --warn-ink: #78350f;
+  --warn-chip: #fde68a;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
+  --nav: #0a0a0b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0a0a0b;
+    --card: #151517;
+    --raised: #232326;
+    --field: #0f0f11;
+    --line: rgb(255 255 255 / 0.07);
+    --line-strong: rgb(255 255 255 / 0.14);
+    --ink: #fafafa;
+    --muted: #a1a1aa;
+    --link: #ff6b6e;
+    --good: #4ade80;
+    --warn-bg: rgb(245 158 11 / 0.1);
+    --warn-line: rgb(245 158 11 / 0.25);
+    --warn-ink: #fde68a;
+    --warn-chip: rgb(245 158 11 / 0.2);
+    --card-shadow: none;
+    --nav: rgb(28 28 31 / 0.92);
+  }
+}
+
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #e5383b;
+  --color-accent-deep: #a3162a;
+  --color-wine: #4a0e18;
+  --color-night: #0a0a0b;
+  --color-night-raised: rgb(255 255 255 / 0.08);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-good: var(--good);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-chip: var(--warn-chip);
+  --color-nav: var(--nav);
+}
+
+/* A surface card: rounded, with a soft border (dark) or shadow (light). */
+@utility card {
+  border-radius: 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+}
+
+/* The wine glow behind the top of the hero card. */
+@utility wine-glow {
+  background: radial-gradient(
+    60% 55% at 50% 35%,
+    rgb(122 18 36 / 0.9),
+    rgb(74 14 24 / 0.35) 55%,
+    rgb(10 10 11 / 0) 100%
+  );
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-feature-settings: 'tnum' 1;
+  -webkit-tap-highlight-color: transparent;
+}

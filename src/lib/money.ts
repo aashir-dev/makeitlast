@@ -54,3 +54,13 @@ export function parseMoney(text: string): number | null {
   const [whole, frac = ''] = t.split('.')
   return Number(whole) * 100 + Number(frac.padEnd(2, '0'))
 }
+
+/**
+ * Splits "970.45 ₽" into "970", ".45" and " ₽" so the decimals and the symbol
+ * can be dimmed. Amounts without decimals or with the symbol first still work.
+ */
+export function splitAmount(text: string): { main: string; decimals: string; rest: string } {
+  const m = /^(.*?\d)(\.\d+)?(\D*)$/.exec(text)
+  if (!m) return { main: text, decimals: '', rest: '' }
+  return { main: m[1], decimals: m[2] ?? '', rest: m[3] }
+}

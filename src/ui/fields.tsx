@@ -2,19 +2,19 @@ import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { currencySymbol } from '../lib/money'
 
 const inputClass =
-  'mt-1 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-lg text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-300 dark:focus:ring-slate-300/20'
+  'mt-1.5 w-full rounded-2xl border border-line-strong bg-field px-4 py-3 text-lg text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/20'
 
 function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (id: string, describedBy?: string) => ReactNode }) {
   const id = useId()
   const hintId = `${id}-hint`
   return (
     <div>
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block font-semibold">
         {label}
       </label>
       {children(id, hint || error ? hintId : undefined)}
       {(error || hint) && (
-        <p id={hintId} className={`mt-1 text-sm ${error ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500'}`}>
+        <p id={hintId} className={`mt-1 text-sm ${error ? 'text-warn-ink' : 'text-muted'}`}>
           {error ?? hint}
         </p>
       )}
@@ -58,7 +58,7 @@ export function MoneyField(props: { label: string; value: string; onChange: (v: 
             autoFocus={props.autoFocus}
             onChange={(e) => props.onChange(e.target.value)}
           />
-          <span className="pointer-events-none absolute top-1/2 right-4 mt-0.5 -translate-y-1/2 text-slate-500">
+          <span className="pointer-events-none absolute top-1/2 right-4 mt-0.5 -translate-y-1/2 text-muted">
             {currencySymbol(props.currency)}
           </span>
         </div>
@@ -88,10 +88,10 @@ export function DateField(props: { label: string; value: string; onChange: (v: s
 /** A large, easy-to-tap checkbox row. */
 export function CheckField(props: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3 dark:bg-slate-900">
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-raised px-4 py-3">
       <input
         type="checkbox"
-        className="size-5 shrink-0 accent-slate-900 dark:accent-white"
+        className="size-5 shrink-0 accent-accent"
         checked={props.checked}
         onChange={(e) => props.onChange(e.target.checked)}
       />
@@ -138,14 +138,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primar
 
 export function Button({ variant = 'primary', className = '', ...rest }: ButtonProps) {
   const styles = {
-    primary: 'bg-slate-900 text-white dark:bg-white dark:text-slate-900',
-    secondary: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100',
-    quiet: 'text-slate-600 dark:text-slate-400',
+    primary: 'bg-accent text-white shadow-lg shadow-accent/25',
+    secondary: 'bg-raised text-ink',
+    quiet: 'text-muted',
   }[variant]
   return (
     <button
       type="button"
-      className={`rounded-2xl px-5 py-3 font-semibold transition active:scale-[0.98] disabled:opacity-50 ${styles} ${className}`}
+      className={`rounded-full px-5 py-3 font-bold transition active:scale-[0.97] disabled:opacity-50 ${styles} ${className}`}
       {...rest}
     />
   )

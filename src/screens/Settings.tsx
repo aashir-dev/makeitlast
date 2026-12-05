@@ -19,17 +19,19 @@ import {
 import { Button, MoneyField, NumberField, SelectField } from '../ui/fields'
 import { medicalDraft, medicalInput } from '../lib/medicalForm'
 import { Sheet } from '../ui/Sheet'
+import { ScreenHeader } from '../ui/ScreenHeader'
 import { MedicalFields } from './Medical'
 
 interface Props {
   data: AppData
   today: ISODate
   onResult: (r: Result<unknown>) => void
+  onBack: () => void
 }
 
 type Confirm = null | { kind: 'import'; json: string } | { kind: 'demo' } | { kind: 'clear' }
 
-export function Settings({ data, today, onResult }: Props) {
+export function Settings({ data, today, onResult, onBack }: Props) {
   const s = data.settings
   const currency = s.currency
   const money = (m: number) => formatMoney(m, currency)
@@ -52,18 +54,18 @@ export function Settings({ data, today, onResult }: Props) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Settings</h2>
+      <ScreenHeader title="Settings" onBack={onBack} />
 
       {/* Toast above the tab bar, so it's seen wherever the student has scrolled to. */}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-10 mx-auto max-w-md px-5">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-30 mx-auto max-w-md px-5">
         {notice && (
-          <p className="rounded-2xl bg-slate-900 p-4 text-white shadow-lg dark:bg-white dark:text-slate-900">{notice}</p>
+          <p className="rounded-2xl bg-ink p-4 text-page shadow-lg ">{notice}</p>
         )}
       </div>
 
       <Card title="Currency">
         <SelectField label="Currency" value={currency} onChange={(c) => saveSetting({ currency: c }, `Currency set to ${c}.`)} options={CURRENCIES} />
-        <p className="text-sm text-slate-500">Amounts aren't converted. Change this before entering your money.</p>
+        <p className="text-sm text-muted">Amounts aren't converted. Change this before entering your money.</p>
       </Card>
 
       <AmountCard
@@ -107,7 +109,7 @@ export function Settings({ data, today, onResult }: Props) {
       <MedicalCard data={data} today={today} onResult={onResult} onSaved={setNotice} />
 
       <Card title="Backup">
-        <p className="text-slate-600 dark:text-slate-400">
+        <p className="text-muted">
           Your data lives only on this device. Save a backup file now and then, and to move to a new phone.
         </p>
         <div className="grid grid-cols-2 gap-3">
@@ -153,7 +155,7 @@ export function Settings({ data, today, onResult }: Props) {
         </div>
       </Card>
 
-      <p className="pb-4 text-center text-sm text-slate-500">MakeItLast · works offline · no account · MIT license</p>
+      <p className="pb-4 text-center text-sm text-muted">MakeItLast · works offline · no account · MIT license</p>
 
       <Sheet
         open={confirm !== null}
@@ -162,7 +164,7 @@ export function Settings({ data, today, onResult }: Props) {
       >
         {confirm && (
           <>
-            <p className="text-slate-600 dark:text-slate-400">
+            <p className="text-muted">
               {confirm.kind === 'clear'
                 ? "Everything on this device is deleted: income, bills, spending, goals and settings. This can't be undone. Save a backup first if you might want it."
                 : 'This replaces everything on this device. Save a backup first if you want to keep your current data.'}
@@ -196,8 +198,8 @@ export function Settings({ data, today, onResult }: Props) {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-3xl border border-slate-200 p-5 dark:border-slate-800">
-      <h3 className="text-lg font-semibold">{title}</h3>
+    <section className="space-y-4 card p-5">
+      <h3 className="text-lg font-bold">{title}</h3>
       {children}
     </section>
   )
@@ -249,7 +251,7 @@ function PeriodCard({ data, today, onSave }: { data: AppData; today: ISODate; on
   const income = nextIncomeDate(data.incomes)
   return (
     <Card title="No fixed income date">
-      <p className="text-slate-600 dark:text-slate-400">
+      <p className="text-muted">
         {income
           ? `You're expecting income on ${shortDate(income)}, so this isn't used right now.`
           : 'With no expected income, choose how many days your money should last.'}

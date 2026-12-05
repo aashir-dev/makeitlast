@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currencySymbol, formatMoney, formatNumber, parseMoney } from './money'
+import { currencySymbol, formatMoney, formatNumber, parseMoney, splitAmount } from './money'
 
 describe('formatMoney', () => {
   it('shows whole amounts without decimals', () => {
@@ -50,5 +50,14 @@ describe('parseMoney', () => {
   it('never produces floating point errors', () => {
     expect(parseMoney('0.29')).toBe(29)
     expect(parseMoney('1.10')).toBe(110)
+  })
+})
+
+describe('splitAmount', () => {
+  it('splits off the decimals and the symbol so they can be dimmed', () => {
+    expect(splitAmount('970.45 ₽')).toEqual({ main: '970', decimals: '.45', rest: ' ₽' })
+    expect(splitAmount('25,000 ₽')).toEqual({ main: '25,000', decimals: '', rest: ' ₽' })
+    expect(splitAmount('$1,500.50')).toEqual({ main: '$1,500', decimals: '.50', rest: '' })
+    expect(splitAmount('−120 ₽')).toEqual({ main: '−120', decimals: '', rest: ' ₽' })
   })
 })
