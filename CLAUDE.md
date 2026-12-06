@@ -148,36 +148,34 @@ only; in the app every amount is entered and edited by the user:
 Mobile-first, one-hand use, large numbers, high contrast, light and dark mode.
 Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 
-### Current look: "coffee house" (replaced wine and black)
-- **Palette:** cream `#E1D4C2` · stone `#BEB5A9` · taupe `#A78D78` · cocoa `#6E473B` ·
-  espresso `#291C0E`, plus in-betweens roast `#3A2A1A` and caramel `#C9A27E`.
-- **Light:** page `#F3EDE4`, warm off-white cards `#FBF8F3`, espresso text.
-  **Dark:** espresso page `#1A1108`, cards `#291C0E`, cream text.
-- **Tap colour** (`accent`, main buttons, selected chart bar): cocoa with cream text in light
-  mode, cream with espresso text in dark mode (`text-on-accent`). On always-dark surfaces
-  (tab bar, chart switch) the selected pill is cream with espresso text.
-- Dark cards (`bg-night`: Today hero, Bills total, Insights chart, My money) are espresso in
-  both modes. **Warnings use soft gold**, never red; incoming money gets a muted sage `+`.
-- Big numbers dim the decimals (`970` + dim `.45 ₽`), with fixed-width digits. Font:
-  **Manrope**, stored in the app (not loaded from Google) so it works offline.
+### Current look: "cat buddy" (replaced coffee house, chosen from six concepts)
+- Concepts canvas: https://claude.ai/artifact/PrMxy3RX4rxQ6Hpu7qKXfT (picked F · Cat buddy).
+- **Palette:** lilac `#B9A6FF` · night (ink) `#1B1530` · sun `#FFE66D` · blush `#FF9EC4` ·
+  milk `#F6F2FF`, plus haze `#C9C0EE` and dusk `#9C8FD8` for soft text on night cards.
+- **Sticker style:** cards are white with a 2px ink outline and a hard `4px 4px 0` ink shadow.
+- **Light:** lilac page, white cards, ink text. **Dark:** page `#14102A`, cards `#221B40`.
+- **Tap colour** (`accent`): ink with white text in light mode, sun with ink text in dark mode.
+  The selected tab pill and selected chart bar are sun yellow.
+- The Today hero is lilac in both modes; dark cards (`bg-night` with `night-glow`: Bills total,
+  Insights chart, My money, Setup) are ink in both. **Warnings use soft gold**, never red.
+- Big numbers dim the decimals. Font: **Fredoka**, stored in the app so it works offline.
 - **Layout:** top bar with a round Settings button (left) and a Late Money button (right).
   Floating pill tab bar: **Today · Bills · Insights · Money**. Round quick-spend buttons.
-- **Icon:** the almost-full ring, cream to caramel on espresso with a cocoa glow.
-- Earlier "wine and black" mockups: https://claude.ai/artifact/PTL7kpvAXyQ4zxSifb81Ph
+- **Icon:** the cat's head peeking out of its hole, on lilac.
 
-### Aura (signature glow)
-- `.aura` in `src/index.css`: a "latte" mesh gradient of blurred blobs (cream core, caramel,
-  taupe, stone, cocoa fading to espresso) with film grain. Pure CSS: layered
-  radial-gradients, `filter: blur()` and an inline SVG noise overlay; no image file.
-  Tunable with `--aura-blur`, `--aura-grain`, `--aura-x`, `--aura-y`.
-- Used on the safe-to-spend card only; the rest of the UI stays calm. Keep the bright
-  core out from under text (Today uses `--aura-y: 34%`).
-- `aura-test.html` (dev only, not built) compares its layout with `reference/aura.png`,
-  which is kept out of git.
+### Cat buddy (signature character)
+- `src/ui/CatBuddy.tsx`: a black cat in a shadow hole, drawn in SVG. Moods from
+  `catMood()` in `src/lib/mood.ts` (tested): **comfy** (leans out, paws on the rim),
+  **careful** (peeks, wide eyes; overspent today or under 1.5× food money a day),
+  **worried** (sinks low, ears out, sweat drop; income late, bills don't fit, below food
+  money or nothing to spend). Never cruel, never guilt.
+- A speech bubble above it says one kind sentence for the mood's reason.
+- It springs between moods, hops a little when money is spent, and blinks; all off under
+  reduced motion.
 
 ### Insights tab (monthly analytics)
 - Rounded bar chart of the last 6 months (Monthly / Weekly toggle). Tapping a bar makes it
-  glow crimson and shows total spent, daily average and biggest category.
+  glow sun yellow and shows total spent, daily average and biggest category.
 - **Saved vs last month**, spending by category, "days within your safe amount" ring,
   bills vs everyday spending.
 - Pure functions in `src/lib/analytics.ts` with Vitest tests.

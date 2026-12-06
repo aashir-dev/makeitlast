@@ -43,7 +43,7 @@ No login, no server, no ads, no bank connection. Your data stays on your device.
   note you can show a dorm office or coordinator.
 - **Medical insurance**: fully covered, partly covered or self-paid; yearly payments get a
   savings goal so they're never a surprise.
-- **Works offline**, installable as an app, light and dark mode in a warm coffee-house look.
+- **Works offline**, installable as an app, light and dark mode, with a cat buddy whose mood follows your money.
 - **Smooth, calm motion**: screens slide, sheets spring up and swipe away, spending floats
   off. It's all switched off if your phone is set to reduce motion.
 - **Backup**: export and import everything as a JSON file.
@@ -83,7 +83,7 @@ npm run icons      # regenerate app icons from public/favicon.svg
 ```
 
 Built with React, TypeScript, Vite, Tailwind CSS, Motion, Dexie (IndexedDB) and vite-plugin-pwa.
-The font (Manrope) is bundled with the app, so it works offline.
+The font (Fredoka) is bundled with the app, so it works offline.
 All money is stored as whole numbers in the smallest unit (kopecks, cents), never decimals.
 
 ## Deploy to GitHub Pages

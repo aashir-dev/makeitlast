@@ -76,11 +76,11 @@ export function Setup({ today, onResult, onDemo }: Props) {
 
   return (
     <div className="space-y-6">
-      <section className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-6 pt-6 pb-9 text-cream">
-        <div aria-hidden="true" className="warm-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
+      <section className="relative -mx-5 -mt-5 overflow-hidden rounded-b-[36px] bg-night px-6 pt-6 pb-9 text-milk">
+        <div aria-hidden="true" className="night-glow pointer-events-none absolute -inset-x-20 -top-40 h-[480px]" />
         <h1 className="relative text-lg font-bold">MakeItLast</h1>
         <h2 className="relative mt-8 text-[32px] leading-tight font-extrabold tracking-tight">How much can I safely spend today?</h2>
-        <p className="relative mt-3 text-stone">
+        <p className="relative mt-3 text-haze">
           Answer a few questions and MakeItLast works it out. Everything stays on this device: no account, no bank
           connection.
         </p>

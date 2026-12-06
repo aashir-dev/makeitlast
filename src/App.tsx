@@ -120,11 +120,11 @@ function App() {
   )
 }
 
-/** Floating pill at the bottom; the current tab is a crimson pill with its label. */
+/** Floating pill at the bottom; the current tab is a sun-yellow pill with its label. */
 function TabBar({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-page from-55% to-transparent px-6 pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <ul className="mx-auto flex h-16 max-w-sm gap-1 rounded-full border border-cream/10 bg-nav p-1.5 shadow-2xl shadow-espresso/40 backdrop-blur-xl">
+      <ul className="mx-auto flex h-16 max-w-sm gap-1 rounded-full border border-milk/10 bg-nav p-1.5 shadow-2xl shadow-night/40 backdrop-blur-xl">
         {TABS.map(({ id, label, Icon }) => {
           const current = tab === id
           return (
@@ -134,15 +134,15 @@ function TabBar({ tab, go }: { tab: Tab; go: (t: Tab) => void }) {
                 onClick={() => go(id)}
                 aria-current={current ? 'page' : undefined}
                 className={`relative flex h-full w-full items-center justify-center rounded-full font-bold transition-colors ${
-                  current ? 'gap-1.5 text-sm text-espresso' : 'flex-col gap-0.5 text-[11px] text-taupe active:scale-95'
+                  current ? 'gap-1.5 text-sm text-night' : 'flex-col gap-0.5 text-[11px] text-dusk active:scale-95'
                 }`}
               >
-                {/* The crimson pill glides to the tapped tab. */}
+                {/* The sun-yellow pill glides to the tapped tab. */}
                 {current && (
                   <motion.span
                     layoutId="tab-pill"
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-cream shadow-lg shadow-espresso/30"
+                    className="absolute inset-0 rounded-full bg-sun shadow-lg shadow-night/30"
                     transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                   />
                 )}

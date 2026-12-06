@@ -1,75 +1,75 @@
 @import 'tailwindcss';
-/* Manrope ships inside the app (no Google request), so it works offline. */
-@import '@fontsource-variable/manrope';
+/* Fredoka ships inside the app (no Google request), so it works offline. */
+@import '@fontsource-variable/fredoka';
 
 /*
- * "Coffee house" theme, from a five-colour palette:
- * cream #E1D4C2 · stone #BEB5A9 · taupe #A78D78 · cocoa #6E473B · espresso #291C0E.
+ * "Cat buddy" theme: a bright lilac page, white sticker cards with an ink
+ * outline and a hard offset shadow, sunny yellow for the selected thing.
+ * lilac #B9A6FF · night (ink) #1B1530 · sun #FFE66D · blush #FF9EC4 · milk #F6F2FF.
  * Semantic colors switch with light/dark mode: use bg-page, bg-card, bg-raised,
- * text-ink, text-muted, border-line, … The dark cards (bg-night) are espresso
- * in both modes. Cocoa (accent) is the "tap here" colour; warnings are soft gold.
+ * text-ink, text-muted, border-line, … The Today hero is lilac and the dark
+ * cards (bg-night) are ink in both modes. Warnings are soft gold, never red.
  */
 :root {
   color-scheme: light;
-  --page: #f3ede4;
-  --card: #fbf8f3;
-  --raised: #ebe2d5;
-  --field: #fffdf9;
-  --line: rgb(41 28 14 / 0.08);
-  --line-strong: rgb(41 28 14 / 0.16);
-  --ink: #291c0e;
-  --muted: #76604f;
-  --link: #6e473b;
-  --good: #4f6b3a;
-  --warn-bg: #f7ebcf;
-  --warn-line: #e6cf9a;
-  --warn-ink: #6b4a12;
-  --warn-chip: #ecd7a4;
-  --card-shadow: 0 1px 2px rgb(41 28 14 / 0.05), 0 8px 24px rgb(41 28 14 / 0.06);
-  --nav: #291c0e;
-  --accent: #6e473b;
-  --on-accent: #f3ede4;
+  --page: #b9a6ff;
+  --card: #ffffff;
+  --raised: #eee9ff;
+  --field: #ffffff;
+  --line: rgb(27 21 48 / 0.12);
+  --line-strong: rgb(27 21 48 / 0.24);
+  --ink: #1b1530;
+  --muted: #463a78;
+  --link: #4b2fc2;
+  --good: #1f7a4d;
+  --warn-bg: #fff3c2;
+  --warn-line: #e9cf62;
+  --warn-ink: #5e4900;
+  --warn-chip: #ffe58a;
+  --card-border: #1b1530;
+  --card-shadow: 4px 4px 0 #1b1530;
+  --nav: #1b1530;
+  --accent: #1b1530;
+  --on-accent: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #1a1108;
-    --card: #291c0e;
-    --raised: #3a2a1a;
-    --field: #20160b;
-    --line: rgb(225 212 194 / 0.08);
-    --line-strong: rgb(225 212 194 / 0.16);
-    --ink: #f1e8dc;
-    --muted: #beb5a9;
-    --link: #d4b496;
-    --good: #a9c38b;
-    --warn-bg: rgb(214 168 82 / 0.12);
-    --warn-line: rgb(214 168 82 / 0.28);
-    --warn-ink: #ebcb8b;
-    --warn-chip: rgb(214 168 82 / 0.22);
-    --card-shadow: none;
-    --nav: rgb(41 28 14 / 0.94);
-    --accent: #e1d4c2;
-    --on-accent: #291c0e;
+    --page: #14102a;
+    --card: #221b40;
+    --raised: #2e2654;
+    --field: #1a1535;
+    --line: rgb(246 242 255 / 0.1);
+    --line-strong: rgb(246 242 255 / 0.2);
+    --ink: #f6f2ff;
+    --muted: #c3b9ec;
+    --link: #cdbeff;
+    --good: #8fe3b5;
+    --warn-bg: rgb(255 230 109 / 0.12);
+    --warn-line: rgb(255 230 109 / 0.3);
+    --warn-ink: #ffe66d;
+    --warn-chip: rgb(255 230 109 / 0.22);
+    --card-border: #3a3170;
+    --card-shadow: 4px 4px 0 #0b0918;
+    --nav: #1b1530;
+    --accent: #ffe66d;
+    --on-accent: #1b1530;
   }
 }
 
 @theme {
-  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   /* The palette */
-  --color-cream: #e1d4c2;
-  --color-stone: #beb5a9;
-  --color-taupe: #a78d78;
-  --color-cocoa: #6e473b;
-  --color-espresso: #291c0e;
-  /* In-between shades for dark cards and highlights */
-  --color-roast: #3a2a1a;
-  --color-caramel: #c9a27e;
-  /* Roles */
-  --color-accent-deep: #4a2e24;
-  --color-night: #291c0e;
-  --color-night-raised: rgb(225 212 194 / 0.08);
+  --color-lilac: #b9a6ff;
+  --color-night: #1b1530;
+  --color-night-raised: #2a2248;
+  --color-sun: #ffe66d;
+  --color-blush: #ff9ec4;
+  --color-milk: #f6f2ff;
+  /* Soft text on night cards */
+  --color-haze: #c9c0ee;
+  --color-dusk: #9c8fd8;
 }
 
 @theme inline {
@@ -88,26 +88,26 @@
   --color-warn-ink: var(--warn-ink);
   --color-warn-chip: var(--warn-chip);
   --color-nav: var(--nav);
-  /* The "tap here" colour: cocoa in light mode, cream in dark mode. */
+  /* The "tap here" colour: ink in light mode, sun in dark mode. */
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
 }
 
-/* A surface card: rounded, with a soft border (dark) or shadow (light). */
+/* A sticker card: rounded, ink outline, hard offset shadow. */
 @utility card {
-  border-radius: 28px;
+  border-radius: 26px;
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 2px solid var(--card-border);
   box-shadow: var(--card-shadow);
 }
 
-/* A soft caramel glow on dark espresso cards. */
-@utility warm-glow {
+/* A soft lilac and blush glow on the dark night cards. */
+@utility night-glow {
   background: radial-gradient(
     60% 55% at 50% 35%,
-    rgb(167 141 120 / 0.55),
-    rgb(110 71 59 / 0.3) 55%,
-    rgb(41 28 14 / 0) 100%
+    rgb(185 166 255 / 0.45),
+    rgb(255 158 196 / 0.18) 55%,
+    rgb(27 21 48 / 0) 100%
   );
 }
 
@@ -139,76 +139,30 @@ dialog[open]::backdrop {
   }
 }
 
-/*
- * The aura: the app's signature glow, a "latte" swirl. A mesh gradient of
- * soft, blurred blobs (cream, stone, taupe, caramel, cocoa, fading to
- * espresso) with fine film grain on top. Pure CSS: layered radial-gradients, filter: blur()
- * and an inline SVG noise texture, so no image file ships with the app.
- *
- * Use on a container: <section className="aura">…</section>. Content inside
- * sits above the glow: a cream core, caramel arcing over it, a stone band
- * below and cocoa at the bottom, with an espresso shadow at the top right.
- */
-.aura {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  /* Deep navy that darkens to near-black at the edges, so the glow looks lit from inside. */
-  background: radial-gradient(75% 65% at 45% 48%, #5a3d2c 0%, #33231a 50%, #1a1108 100%);
-}
-.aura::before {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  z-index: -2;
-  /*
-   * Tilted, so the long blobs run diagonally like the streaks in the reference.
-   * --aura-x / --aura-y move the whole glow, e.g. to keep the white core out
-   * from under text.
-   */
-  transform: translate(var(--aura-x, 0), var(--aura-y, 0)) rotate(-18deg);
-  filter: blur(var(--aura-blur, 12px)) saturate(1.1);
-  background:
-    /* cream core, a long diagonal streak */
-    radial-gradient(28.6% 12.1% at 45.7% 47.9%, #fbf3e6 0%, #fbf3e6 50%, transparent 85%),
-    radial-gradient(21.4% 7.1% at 41.4% 55.0%, #e1d4c2 0%, #e1d4c2 45%, transparent 85%),
-    /* caramel band arcing over the core */
-    radial-gradient(25.7% 7.9% at 50.0% 38.6%, #dcc4a6 0%, #dcc4a6 40%, transparent 85%),
-    radial-gradient(19.3% 7.1% at 55.7% 32.1%, #b8794f 0%, #b8794f 45%, transparent 85%),
-    radial-gradient(15.0% 7.1% at 42.9% 32.1%, #a78d78 0%, #a78d78 45%, transparent 85%),
-    radial-gradient(12.1% 8.6% at 32.9% 40.7%, #c69a78 0%, #c69a78 40%, transparent 85%),
-    /* left edge: cocoa and taupe */
-    radial-gradient(7.9% 15.0% at 25.0% 47.1%, #8a5a48 0%, #8a5a48 40%, transparent 85%),
-    radial-gradient(13.6% 6.4% at 37.9% 24.3%, #a78d78 0%, #a78d78 40%, transparent 85%),
-    radial-gradient(12.1% 9.3% at 26.4% 29.3%, #6e473b 0%, #6e473b 45%, transparent 85%),
-    /* right side: espresso shadow, stone, a warm edge glow */
-    radial-gradient(15.7% 12.9% at 72.1% 27.9%, #1e140a 0%, #1e140a 50%, transparent 85%),
-    radial-gradient(10.7% 10.7% at 67.1% 45.7%, #beb5a9 0%, #beb5a9 40%, transparent 85%),
-    radial-gradient(6.4% 16.4% at 75.7% 57.1%, #c08f72 0%, #c08f72 40%, transparent 85%),
-    /* stone to taupe band under the core */
-    radial-gradient(27.1% 6.1% at 40.0% 61.4%, #cdbfab 0%, #cdbfab 50%, transparent 85%),
-    radial-gradient(17.1% 6.1% at 59.3% 62.9%, #a78d78 0%, #a78d78 50%, transparent 85%),
-    /* cocoa base fading to espresso at the bottom */
-    radial-gradient(51.4% 12.1% at 46.4% 86.4%, #140d06 0%, #140d06 50%, transparent 85%),
-    radial-gradient(31.4% 8.6% at 42.9% 70.7%, #6e473b 0%, #6e473b 45%, transparent 85%),
-    radial-gradient(15.7% 7.9% at 65.7% 71.4%, #4e3326 0%, #4e3326 40%, transparent 85%),
-    /* underlay: fills the gaps between colours with cocoa, so the glow blends */
-    radial-gradient(32.9% 27.1% at 48.6% 48.6%, #7a5440 0%, #7a5440 35%, transparent 85%);
-}
-/* Fine film grain over the glow. */
-.aura::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: var(--aura-grain, 0.55);
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 2.4 -0.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 /* Sliders and checkboxes take the tap colour instead of the browser's blue. */
 input[type='range'],
 input[type='checkbox'] {
   accent-color: var(--accent);
+}
+
+/* The cat buddy blinks now and then. */
+.cat-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-blink 5s infinite;
+}
+@keyframes cat-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-blink {
+    animation: none;
+  }
 }

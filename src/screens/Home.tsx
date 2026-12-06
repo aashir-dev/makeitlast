@@ -7,6 +7,8 @@ import type { ISODate } from '../lib/dates'
 import { nextIncomeDate, toBudgetInput, type AppData } from '../lib/model'
 import { formatMoney, splitAmount } from '../lib/money'
 import { billDate, billReminders, dueText, shortDate, unsureBills } from '../lib/reminders'
+import { catMood, type CatMood, type MoodReason } from '../lib/mood'
+import { CatBuddy } from '../ui/CatBuddy'
 import { CountingMoney } from '../ui/CountingMoney'
 import { BellIcon, BillIcon, ClockIcon, SettingsIcon } from '../ui/icons'
 
@@ -22,10 +24,11 @@ interface HomeProps {
 export function Home({ data, today, onResult, onOpenLate, onOpenBills, onOpenSettings }: HomeProps) {
   const budget = calculateBudget(toBudgetInput(data, today))
   const money = (minor: number) => formatMoney(minor, data.settings.currency)
+  const mood = catMood(budget, data.settings.foodMinimum)
 
   return (
     <div className="space-y-5">
-      <Hero budget={budget} money={money} onOpenLate={onOpenLate} onOpenSettings={onOpenSettings} />
+      <Hero budget={budget} mood={mood} money={money} onOpenLate={onOpenLate} onOpenSettings={onOpenSettings} />
       <Banners data={data} today={today} budget={budget} money={money} onOpenLate={onOpenLate} onOpenBills={onOpenBills} />
       <QuickSpend data={data} today={today} onResult={onResult} />
       <LeftAfterBills budget={budget} money={money} unsureIds={new Set(unsureBills(data.bills).map((b) => b.id))} />
@@ -53,12 +56,35 @@ function bigNumberSize(text: string): string {
   return 'text-[40px]'
 }
 
-/** The dark top card: Settings and Late Money buttons, and today's safe amount. */
-function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetResult; money: Money; onOpenLate: () => void; onOpenSettings: () => void }) {
+/** What the cat says, kind and short, for each reason behind its mood. */
+function catLine(reason: MoodReason, budget: BudgetResult): string {
+  const { untilDate, daysLeft, needsPeriod } = budget
+  switch (reason) {
+    case 'late':
+      return "Your income is late. Let's plan for a longer wait together."
+    case 'short':
+      return "Bills don't quite fit right now. Let's look at the options below."
+    case 'food':
+      return 'Today is below your food money. Food comes first: see the options below.'
+    case 'empty':
+      return "Nothing safe to spend today. Let's see what can wait."
+    case 'over':
+      return "A bit over today. That's okay: the next days adjust on their own."
+    case 'tight':
+      return "Money's a little tight. Easy does it and we'll make it."
+    case 'fine':
+      if (needsPeriod || !untilDate) return "We're comfy today!"
+      if (daysLeft === 1) return "We're comfy! Just today to go."
+      return `We're comfy! Stick to this and we make it to ${shortDate(untilDate)}.`
+  }
+}
+
+/** The lilac top: Settings and Late Money buttons, the cat buddy and today's safe amount. */
+function Hero({ budget, mood, money, onOpenLate, onOpenSettings }: { budget: BudgetResult; mood: CatMood; money: Money; onOpenLate: () => void; onOpenSettings: () => void }) {
   const { safeToday, spentToday, leftToday, daysLeft, untilDate, needsPeriod } = budget
   const text = money(safeToday)
   const { main, decimals, rest } = splitAmount(text)
-  const roundButton = 'grid size-11 place-items-center rounded-full border border-cream/10 bg-cream/[0.08] text-cream active:scale-95'
+  const roundButton = 'grid size-11 place-items-center rounded-full border-2 border-night bg-white text-night shadow-[3px_3px_0_#1b1530] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
 
   // As Today scrolls, the big number shrinks and fades; once the card is gone a slim bar keeps it in view.
   const ref = useRef<HTMLElement>(null)
@@ -83,16 +109,16 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })}
-              className="flex w-full items-center justify-between gap-3 rounded-b-[24px] border border-t-0 border-cream/10 bg-night/90 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-cream shadow-xl shadow-espresso/30 backdrop-blur-xl"
+              className="flex w-full items-center justify-between gap-3 rounded-b-[24px] bg-night/95 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-milk shadow-xl shadow-night/30 backdrop-blur-xl"
             >
-              <span className="text-lg font-extrabold tracking-tight tabular-nums">
+              <span className="text-lg font-semibold tracking-tight tabular-nums">
                 {main}
-                {decimals && <span className="text-taupe">{decimals}</span>}
-                {rest && <span className="ml-1 text-sm font-bold text-stone">{rest.trim()}</span>}
-                <span className="ml-2 text-sm font-medium text-stone">safe today</span>
+                {decimals && <span className="text-dusk">{decimals}</span>}
+                {rest && <span className="ml-1 text-sm font-semibold text-haze">{rest.trim()}</span>}
+                <span className="ml-2 text-sm font-medium text-haze">safe today</span>
               </span>
               {spentToday > 0 && (
-                <span className="shrink-0 text-sm text-stone tabular-nums">
+                <span className="shrink-0 text-sm text-haze tabular-nums">
                   {leftToday >= 0 ? `${money(leftToday)} left` : `${money(-leftToday)} over`}
                 </span>
               )}
@@ -100,49 +126,51 @@ function Hero({ budget, money, onOpenLate, onOpenSettings }: { budget: BudgetRes
           </motion.div>
         )}
       </AnimatePresence>
-      <section ref={ref} aria-labelledby="safe-today" className="aura -mx-5 -mt-5 rounded-b-[36px] px-5 pt-5 pb-8 text-cream [--aura-y:34%]">
-        <div className="relative flex items-center justify-between">
+      <section ref={ref} aria-labelledby="safe-today" className="-mx-5 -mt-5 rounded-b-[36px] bg-lilac px-5 pt-5 pb-7 text-night">
+        <div className="flex items-center justify-between">
           <button type="button" onClick={onOpenSettings} aria-label="Settings" className={roundButton}>
             <SettingsIcon />
           </button>
-          <h1 className="text-lg font-bold">MakeItLast</h1>
+          <h1 className="text-lg font-semibold">MakeItLast</h1>
           <button type="button" onClick={onOpenLate} aria-label="Late Money Mode" className={roundButton}>
             <ClockIcon />
           </button>
         </div>
 
-        <motion.div style={still ? undefined : { scale, opacity }} className="relative mt-7 flex origin-top flex-col items-center text-center">
-          <h2 id="safe-today" className="font-medium text-cream/85">
+        <p aria-live="polite" className="mt-5 rounded-[24px_24px_24px_6px] border-2 border-night bg-white px-4 py-3 text-[17px] leading-snug font-medium shadow-[4px_4px_0_#1b1530]">
+          {catLine(mood.reason, budget)}
+        </p>
+        <CatBuddy mood={mood.mood} bump={spentToday} className="mx-auto mt-1 block w-full max-w-[340px]" />
+
+        <motion.div style={still ? undefined : { scale, opacity }} className="flex origin-top flex-col items-center text-center">
+          <h2 id="safe-today" className="font-medium">
             Safe to spend today
           </h2>
           <p
-            className={`mt-2 leading-none font-extrabold [text-shadow:0_2px_24px_rgb(26_17_8/0.65)] tracking-[-0.04em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
+            className={`mt-1 leading-none font-bold tracking-[-0.03em] whitespace-nowrap tabular-nums ${bigNumberSize(text)}`}
             data-testid="safe-today"
             aria-label={text}
           >
             {main}
-            {decimals && <span className="text-cream/65">{decimals}</span>}
-            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-bold text-cream/85">{rest.trim()}</span>}
+            {decimals && <span className="text-night/50">{decimals}</span>}
+            {rest && <span className="ml-1 align-[0.12em] text-[0.5em] font-semibold text-night/80">{rest.trim()}</span>}
           </p>
           {spentToday > 0 && (
-            <p className="mt-4 text-lg tabular-nums">
+            <p className="mt-3 text-lg tabular-nums">
               {leftToday >= 0 ? (
                 <>
-                  <span className="font-bold">
+                  <span className="font-semibold">
                     <CountingMoney value={leftToday} format={money} />
                   </span>{' '}
-                  left today <span className="text-cream/70">· spent {money(spentToday)}</span>
+                  left today <span className="text-night/70">· spent {money(spentToday)}</span>
                 </>
               ) : (
-                <>
-                  Spent {money(spentToday)} today, {money(-leftToday)} over.{' '}
-                  <span className="block text-base text-cream/70">That's okay: the next days adjust automatically.</span>
-                </>
+                <>Spent {money(spentToday)} today, {money(-leftToday)} over.</>
               )}
             </p>
           )}
           {!needsPeriod && untilDate && (
-            <p className="mt-4 rounded-full border border-cream/10 bg-espresso/40 px-4 py-2 text-sm backdrop-blur-md text-cream/85">
+            <p className="mt-4 rounded-full bg-night px-4 py-2 text-sm text-milk">
               {daysLeft === 1 ? 'For today' : `Per day · ${daysLeft} days until ${shortDate(untilDate)}`}
             </p>
           )}

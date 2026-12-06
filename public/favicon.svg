@@ -1,18 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- MakeItLast: a cream-to-caramel ring that's mostly full, on espresso with a latte glow -->
-  <defs>
-    <radialGradient id="glow" cx="50%" cy="38%" r="62%">
-      <stop offset="0" stop-color="#6e473b"/>
-      <stop offset="0.55" stop-color="#3a2a1a"/>
-      <stop offset="1" stop-color="#291c0e"/>
-    </radialGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f3e9da"/>
-      <stop offset="1" stop-color="#c9a27e"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#e1d4c2" stroke-opacity="0.12" stroke-width="56"/>
-  <path d="M256 106 A150 150 0 1 1 106 256" fill="none" stroke="url(#ring)" stroke-width="56" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="44" fill="#e1d4c2"/>
+  <!-- MakeItLast: the black cat buddy peeking out of its shadow hole, on lilac -->
+  <rect width="512" height="512" rx="112" fill="#b9a6ff"/>
+  <ellipse cx="256" cy="410" rx="196" ry="44" fill="#1b1530"/>
+  <path d="M146 410 C146 270 178 196 256 196 C334 196 366 270 366 410 Z" fill="#1b1530"/>
+  <path d="M168 244 L156 120 L236 196 Z M344 244 L356 120 L276 196 Z" fill="#1b1530"/>
+  <path d="M178 222 L172 156 L218 198 Z M334 222 L340 156 L294 198 Z" fill="#ff9ec4"/>
+  <ellipse cx="212" cy="290" rx="28" ry="18" fill="#ffe66d"/>
+  <ellipse cx="300" cy="290" rx="28" ry="18" fill="#ffe66d"/>
+  <path d="M187 290 Q212 274 237 290 M275 290 Q300 274 325 290" stroke="#1b1530" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M244 330 L256 342 L268 330 Z" fill="#ff9ec4"/>
 </svg>
