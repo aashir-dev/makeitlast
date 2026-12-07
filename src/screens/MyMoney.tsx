@@ -23,12 +23,16 @@ import { Button, DateField, MoneyField, NumberField, SelectField, TextField } fr
 import { Sheet } from '../ui/Sheet'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { GotMoneySheet } from './GotMoney'
-import { SettingsIcon } from '../ui/icons'
+import { ArrowDownIcon, PlusIcon, SettingsIcon } from '../ui/icons'
+import { HeroCard } from '../ui/HeroCard'
+import { BottomBar } from '../ui/BottomBar'
+import { barGo, barPill } from '../ui/barStyles'
 
 type Open =
   | { kind: 'none' }
   | { kind: 'income'; income?: Income }
   | { kind: 'receive'; income: Income }
+  | { kind: 'got' }
   | { kind: 'goal'; goal?: Goal }
   | { kind: 'move'; goal: Goal; direction: 'in' | 'out' }
   | { kind: 'delete'; what: 'income' | 'goal'; id: string; name: string }
@@ -74,25 +78,18 @@ export function MyMoney({ data, today, onResult, onBack, onOpenSettings }: Props
         }
       />
 
-      <section className="relative overflow-hidden rounded-[28px] bg-night p-6 text-milk">
-        <div aria-hidden="true" className="night-glow pointer-events-none absolute -inset-x-16 -top-32 h-80" />
-        <p className="relative text-haze">You have</p>
-        <p className="relative mt-1 text-[40px] leading-none font-extrabold tracking-tight tabular-nums">{money(budget.balance)}</p>
-        {inGoals > 0 && (
-          <p className="relative mt-3 text-haze tabular-nums">
-            {money(inGoals)} of it is set aside in savings goals
-          </p>
-        )}
-      </section>
+      <HeroCard label="My balance" amount={money(budget.balance)}>
+        {inGoals > 0 ? `${money(inGoals)} of it is set aside in savings goals` : 'Only money that has arrived counts'}
+      </HeroCard>
 
       {/* ---- Income ---- */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-4">
           <h3 className="text-xl font-bold">Coming in</h3>
-          <Button onClick={() => setOpen({ kind: 'income' })}>Add income</Button>
+          <Button variant="secondary" onClick={() => setOpen({ kind: 'income' })}>Add expected</Button>
         </div>
         <p className="text-sm text-muted">
-          Only money that has arrived counts. Expected income just sets the date your money needs to last until.
+          Money you're waiting for. It sets the date your money needs to last until.
         </p>
         {expected.length === 0 ? (
           <p className="rounded-[28px] border border-dashed border-line-strong p-5 text-muted">
@@ -128,16 +125,11 @@ export function MyMoney({ data, today, onResult, onBack, onOpenSettings }: Props
 
       {/* ---- Savings goals ---- */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className="text-xl font-bold">Savings goals</h3>
-          <Button variant="secondary" onClick={() => setOpen({ kind: 'goal' })}>
-            Add goal
-          </Button>
-        </div>
+        <h3 className="text-xl font-bold">Savings goals</h3>
         <p className="text-sm text-muted">Money in goals is kept out of your daily amount.</p>
         {data.goals.length === 0 ? (
           <p className="rounded-[28px] border border-dashed border-line-strong p-5 text-muted">
-            No goals yet. Saving for a jacket, a trip home or an emergency fund? Add it here.
+            No goals yet. Saving for a jacket, a trip home or an emergency fund? Tap New goal below.
           </p>
         ) : (
           <ul className="space-y-3">
@@ -198,6 +190,15 @@ export function MyMoney({ data, today, onResult, onBack, onOpenSettings }: Props
         </section>
       )}
 
+      <BottomBar label="Money actions">
+        <button type="button" onClick={() => setOpen({ kind: 'goal' })} className={barPill}>
+          <PlusIcon className="size-[18px] shrink-0" /> New goal
+        </button>
+        <button type="button" onClick={() => setOpen({ kind: 'got' })} className={barGo}>
+          Got money <ArrowDownIcon className="size-[18px] shrink-0" />
+        </button>
+      </BottomBar>
+
       {/* ---- Sheets ---- */}
       <Sheet open={open.kind === 'income'} title={open.kind === 'income' && open.income ? 'Edit income' : 'Add income'} onClose={close}>
         {open.kind === 'income' && (
@@ -217,7 +218,7 @@ export function MyMoney({ data, today, onResult, onBack, onOpenSettings }: Props
       </Sheet>
 
       {/* "It arrived" opens the same Got money sheet as Today, filled in. */}
-      <GotMoneySheet open={open.kind === 'receive'} onClose={close} data={data} today={today} onResult={onResult} receive={open.kind === 'receive' ? open.income : null} />
+      <GotMoneySheet open={open.kind === 'receive' || open.kind === 'got'} onClose={close} data={data} today={today} onResult={onResult} receive={open.kind === 'receive' ? open.income : null} />
 
       <Sheet open={open.kind === 'goal'} title={open.kind === 'goal' && open.goal ? 'Edit goal' : 'New savings goal'} onClose={close}>
         {open.kind === 'goal' && (

@@ -11,6 +11,9 @@ import { calculateBudget } from '../lib/budget'
 import { Button, CheckField, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
 import { ScreenHeader } from '../ui/ScreenHeader'
+import { HeroCard } from '../ui/HeroCard'
+import { BottomBar } from '../ui/BottomBar'
+import { barGo, barRound } from '../ui/barStyles'
 import { BillIcon, CalendarDownIcon, CheckIcon, PlusIcon } from '../ui/icons'
 
 type Open =
@@ -47,16 +50,7 @@ export function Bills({ data, today, onResult, onBack }: BillsProps) {
 
   return (
     <div className="space-y-6">
-      <ScreenHeader
-        onBack={onBack}
-        title="Bills"
-        action={
-          <Button onClick={() => setOpen({ kind: 'add' })} className="flex items-center gap-1.5 pl-4">
-            <PlusIcon className="size-[18px]" />
-            Add bill
-          </Button>
-        }
-      />
+      <ScreenHeader onBack={onBack} title="Bills" />
 
       {unpaid.length === 0 ? (
         <p className="rounded-[28px] bg-raised p-6 text-muted">
@@ -66,12 +60,9 @@ export function Bills({ data, today, onResult, onBack }: BillsProps) {
       ) : (
         <>
         {budget.untilDate && (
-          <section className="relative overflow-hidden rounded-[28px] bg-night px-5 py-5 text-milk">
-            <div aria-hidden="true" className="night-glow pointer-events-none absolute -top-24 -right-56 h-64 w-[36rem]" />
-            <p className="relative text-sm text-haze">Due before {shortDate(budget.untilDate)}</p>
-            <p className="relative mt-1 text-[34px] leading-tight font-extrabold tracking-tight tabular-nums">{money(dueBeforeIncome)}</p>
-            <p className="relative mt-1 text-sm text-dusk">Already set aside from your daily amount</p>
-          </section>
+          <HeroCard label={`Due before ${shortDate(budget.untilDate)}`} amount={money(dueBeforeIncome)}>
+            {budget.timeline.length} {budget.timeline.length === 1 ? 'payment' : 'payments'} · {money(budget.leftAfterAllBills)} left after them
+          </HeroCard>
         )}
         <ul className="card px-4 py-1">
           {unpaid.map((bill) => (
@@ -85,21 +76,11 @@ export function Bills({ data, today, onResult, onBack }: BillsProps) {
             />
           ))}
         </ul>
+        <p className="flex items-center gap-2 px-1 text-sm text-muted">
+          <CalendarDownIcon className="size-4 shrink-0" />
+          The calendar button below adds your bills to Google or Apple Calendar with reminders.
+        </p>
         </>
-      )}
-
-      {unpaid.length > 0 && (
-        <button type="button" onClick={exportCalendar} className="card flex w-full items-center gap-4 p-4 text-left active:scale-[0.99]">
-          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-link">
-            <CalendarDownIcon />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-bold">Export bills to calendar</span>
-            <span className="mt-0.5 block text-sm text-muted">
-              Google or Apple Calendar will remind you. Export again after you change bills.
-            </span>
-          </span>
-        </button>
       )}
 
       {paid.length > 0 && (
@@ -119,6 +100,17 @@ export function Bills({ data, today, onResult, onBack }: BillsProps) {
           </ul>
         </section>
       )}
+
+      <BottomBar label="Bill actions">
+        {unpaid.length > 0 && (
+          <button type="button" onClick={exportCalendar} aria-label="Add bills to my calendar (.ics file with reminders)" className={barRound}>
+            <CalendarDownIcon className="size-[22px]" />
+          </button>
+        )}
+        <button type="button" onClick={() => setOpen({ kind: 'add' })} className={barGo}>
+          <PlusIcon className="size-[18px] shrink-0" /> Add a bill
+        </button>
+      </BottomBar>
 
       <Sheet open={open.kind === 'add' || open.kind === 'edit'} title={open.kind === 'edit' ? 'Edit bill' : 'Add a bill'} onClose={close}>
         {(open.kind === 'add' || open.kind === 'edit') && (
@@ -191,7 +183,7 @@ function BillRow({ bill, today, money, onPay, onEdit }: { bill: Bill; today: ISO
   return (
     <li className="flex items-center gap-3 border-t border-line py-3.5 first:border-t-0">
       <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Edit ${bill.name}`}>
-        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-raised">
+        <span aria-hidden="true" className="pillow grid size-11 shrink-0 place-items-center rounded-full">
           <BillIcon name={bill.name} />
         </span>
         <span className="min-w-0 flex-1">

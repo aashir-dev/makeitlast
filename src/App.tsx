@@ -65,7 +65,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh overflow-x-clip bg-page text-ink">
-        <main className={`mx-auto max-w-md px-4 pt-4 ${ready && tab === 'home' ? 'pb-32' : 'pb-12'}`}>
+        <main className={`mx-auto max-w-md px-4 pt-4 ${ready && (tab === 'home' || tab === 'bills' || tab === 'money') ? 'pb-32' : 'pb-12'}`}>
           {result === undefined && (
             <header className="mb-6 flex h-11 items-center">
               <h1 className="text-lg font-bold">MakeItLast</h1>

@@ -20,6 +20,8 @@ import { formatMoney, formatNumber, parseMoney } from '../lib/money'
 import { shortDate } from '../lib/reminders'
 import { Button, DateField, MoneyField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
+import { BottomBar } from '../ui/BottomBar'
+import { barGo, barPill, barRound } from '../ui/barStyles'
 import { ArrowDownIcon, ArrowUpIcon, BillsIcon, CategoryIcon, InsightsIcon, PlusIcon } from '../ui/icons'
 
 type Open =
@@ -161,22 +163,20 @@ export function QuickSpend({ data, today, onResult, onOpenBills, onOpenInsights,
       <RecentSpending data={data} money={money} onEdit={(expense) => setOpen({ kind: 'full', expense })} />
 
       {/* Today's bottom row, always in thumb reach. */}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-page from-60% to-transparent px-4 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-md items-center gap-2">
-          <button type="button" onClick={onOpenBills} aria-label="Bills" className="pillow grid size-[58px] shrink-0 place-items-center rounded-full active:scale-95">
-            <BillsIcon className="size-[22px]" />
-          </button>
-          <button type="button" onClick={onOpenInsights} aria-label="Insights" className="pillow grid size-[58px] shrink-0 place-items-center rounded-full active:scale-95">
-            <InsightsIcon className="size-[22px]" />
-          </button>
-          <button type="button" onClick={onGotMoney} className="pillow flex h-[58px] min-w-0 flex-[1.2] items-center justify-center gap-1.5 rounded-full text-[clamp(14px,4.2vw,17px)] font-medium whitespace-nowrap active:scale-[0.97]">
-            Got money <ArrowDownIcon className="size-[18px] shrink-0" />
-          </button>
-          <button type="button" onClick={() => setOpen({ kind: 'full' })} className="pillow-go flex h-[58px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-[clamp(14px,4.2vw,17px)] font-semibold whitespace-nowrap active:scale-[0.97]">
-            Spent <ArrowUpIcon className="size-[18px] shrink-0" />
-          </button>
-        </div>
-      </nav>
+      <BottomBar label="Main">
+        <button type="button" onClick={onOpenBills} aria-label="Bills" className={barRound}>
+          <BillsIcon className="size-[22px]" />
+        </button>
+        <button type="button" onClick={onOpenInsights} aria-label="Insights" className={barRound}>
+          <InsightsIcon className="size-[22px]" />
+        </button>
+        <button type="button" onClick={onGotMoney} className={`${barPill} flex-[1.2]`}>
+          Got money <ArrowDownIcon className="size-[18px] shrink-0" />
+        </button>
+        <button type="button" onClick={() => setOpen({ kind: 'full' })} className={barGo}>
+          Spent <ArrowUpIcon className="size-[18px] shrink-0" />
+        </button>
+      </BottomBar>
 
       <Sheet open={open.kind === 'quick'} title={open.kind === 'quick' ? open.button.label : ''} onClose={close}>
         {open.kind === 'quick' && (

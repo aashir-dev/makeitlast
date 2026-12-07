@@ -80,26 +80,25 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
   const center = ((index + 0.5) / list.length) * 100
   const still = useReducedMotion()
   return (
-    <section aria-label="Spending chart" className="relative overflow-hidden rounded-[28px] bg-night px-4 pt-5 pb-4 text-milk">
-      <div aria-hidden="true" className="night-glow pointer-events-none absolute -top-28 -left-40 h-72 w-[36rem]" />
+    <section aria-label="Spending chart" className="hero relative overflow-hidden rounded-[32px] px-4 pt-5 pb-4">
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 px-1">
-          <p className="text-sm text-haze">
+          <p className="text-sm text-white/85">
             Spent {kind === 'month' ? 'in' : ''} {p.long}
             {p.current && ' so far'}
           </p>
-          <p className="mt-1 text-[32px] leading-tight font-extrabold tracking-tight tabular-nums" aria-live="polite">
+          <p className="mt-1 text-[34px] leading-tight font-semibold tracking-[-0.03em] tabular-nums" aria-live="polite">
             {money(p.spent)}
           </p>
         </div>
-        <div role="group" aria-label="Period" className="flex shrink-0 rounded-full bg-milk/[0.08] p-1">
+        <div role="group" aria-label="Period" className="flex shrink-0 rounded-full bg-black/20 p-1">
           {(['month', 'week'] as const).map((k) => (
             <button
               key={k}
               type="button"
               aria-pressed={kind === k}
               onClick={() => onKind(k)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${kind === k ? 'bg-sun text-night' : 'text-haze'}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${kind === k ? 'bg-white text-page' : 'text-white/85'}`}
             >
               {k === 'month' ? 'Monthly' : 'Weekly'}
             </button>
@@ -123,7 +122,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
           </p>
         </div>
         {/* Keyed on the period kind, so the bars grow again when switching Monthly/Weekly. */}
-        <div key={kind} className="absolute inset-x-0 bottom-0 grid h-[132px] items-stretch gap-2.5 border-b border-milk/10" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
+        <div key={kind} className="absolute inset-x-0 bottom-0 grid h-[132px] items-stretch gap-2.5 border-b border-white/20" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
           {list.map((x, i) => {
             const selected = i === index
             return (
@@ -140,7 +139,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
                   animate={{ height: Math.max(6, Math.round((x.spent / max) * 118)) }}
                   transition={{ type: 'spring', stiffness: 260, damping: 26, delay: still ? 0 : i * 0.045 }}
                   className={`relative block w-full rounded-t-[14px] rounded-b-md transition-[box-shadow] duration-300 ${
-                    selected ? 'bg-linear-to-b from-[#7ef0b0] to-sun shadow-[0_0_32px_rgba(63,207,128,0.45)]' : 'bg-linear-to-b from-[#2a302d] to-night-raised'
+                    selected ? 'bg-white shadow-[0_0_24px_rgba(255,255,255,0.55)]' : 'bg-white/30'
                   }`}
                 >
                   {selected && (
@@ -148,7 +147,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
                       layoutId="bar-check"
                       transition={{ type: 'spring', stiffness: 500, damping: 36 }}
                       aria-hidden="true"
-                      className="absolute -top-3 left-1/2 grid size-6 -translate-x-1/2 place-items-center rounded-full bg-milk text-night shadow-[0_0_0_4px_rgba(255,230,109,0.35)]">
+                      className="absolute -top-3 left-1/2 grid size-6 -translate-x-1/2 place-items-center rounded-full bg-page text-white shadow-[0_0_0_4px_rgba(255,255,255,0.35)]">
                       <CheckIcon className="size-3.5" />
                     </motion.span>
                   )}
@@ -160,7 +159,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
       </div>
       <div className="relative mt-2 grid gap-2.5" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
         {list.map((x, i) => (
-          <span key={x.start} className={`text-center text-[11px] font-bold tracking-wide ${i === index ? 'text-sun' : 'text-dusk'}`}>
+          <span key={x.start} className={`text-center text-[11px] font-bold tracking-wide ${i === index ? 'text-white' : 'text-white/70'}`}>
             {x.short}
           </span>
         ))}
