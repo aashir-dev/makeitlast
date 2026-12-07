@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -8,6 +9,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   // Served from https://<user>.github.io/makeitlast/ on GitHub Pages
   base: '/makeitlast/',
+  // "@/..." imports point at src/ (same as the paths in tsconfig)
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
     tailwindcss(),

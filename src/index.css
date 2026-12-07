@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 /* Fredoka ships inside the app (no Google request), so it works offline. */
 @import '@fontsource-variable/fredoka';
+/* shadcn/ui: enter/exit animations and the data-state variants its components use. */
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 /*
  * "Cat buddy" theme: a bright lilac page, white sticker cards with an ink
@@ -91,6 +94,40 @@
   /* The "tap here" colour: ink in light mode, sun in dark mode. */
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+}
+
+/*
+ * shadcn/ui colour names, pointed at the cat buddy palette above, so its
+ * components (src/components/ui) match the app and follow light/dark mode.
+ * Careful: in shadcn, "muted" and "accent" are soft backgrounds, while our
+ * text-muted and bg-accent mean something else. When adding a shadcn component,
+ * check its classes: use text-muted-foreground, and bg-primary for the tap colour.
+ */
+@theme inline {
+  --color-background: var(--page);
+  --color-foreground: var(--ink);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-accent-foreground: var(--ink);
+  /* No red: "destructive" actions use the soft gold warning colours. */
+  --color-destructive: var(--warn-ink);
+  --color-border: var(--line-strong);
+  --color-input: var(--line-strong);
+  --color-ring: var(--link);
+  --radius: 1rem;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* A sticker card: rounded, ink outline, hard offset shadow. */
