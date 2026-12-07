@@ -20,6 +20,7 @@ import { Button, MoneyField, NumberField, SelectField } from '../ui/fields'
 import { medicalDraft, medicalInput } from '../lib/medicalForm'
 import { Sheet } from '../ui/Sheet'
 import { ScreenHeader } from '../ui/ScreenHeader'
+import { BillsIcon, CategoryIcon, CoinsIcon, MoneyIcon, RestartIcon, SaveIcon, ShieldIcon } from '../ui/icons'
 import { MedicalFields } from './Medical'
 
 interface Props {
@@ -56,14 +57,15 @@ export function Settings({ data, today, onResult, onBack }: Props) {
     <div className="space-y-6">
       <ScreenHeader title="Settings" onBack={onBack} />
 
-      {/* Toast above the tab bar, so it's seen wherever the student has scrolled to. */}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-30 mx-auto max-w-md px-5">
+      {/* Toast at the bottom, so it's seen wherever the student has scrolled to. */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-30 mx-auto max-w-md px-5">
         {notice && (
           <p className="rounded-2xl bg-ink p-4 text-page shadow-lg ">{notice}</p>
         )}
       </div>
 
-      <Card title="Currency">
+      <Group title="Your money">
+      <Card title="Currency" icon={<CoinsIcon />}>
         <SelectField label="Currency" value={currency} onChange={(c) => saveSetting({ currency: c }, `Currency set to ${c}.`)} options={CURRENCIES} />
         <p className="text-sm text-muted">Amounts aren't converted. Change this before entering your money.</p>
       </Card>
@@ -71,8 +73,9 @@ export function Settings({ data, today, onResult, onBack }: Props) {
       <AmountCard
         key={`balance-${balance}`}
         title="My balance"
+        icon={<MoneyIcon />}
         label="How much money do you have right now?"
-        hint="If the app's balance doesn't match your real money, enter the real amount. Your history stays as it is."
+        hint="Only to fix a balance that doesn't match your real money. Got new money? Use Got money on Today instead."
         initial={balance}
         currency={currency}
         submit="Update balance"
@@ -82,6 +85,7 @@ export function Settings({ data, today, onResult, onBack }: Props) {
       <AmountCard
         key={`food-${s.foodMinimum}`}
         title="Food money"
+        icon={<CategoryIcon category="food" />}
         label="Daily amount for food"
         hint="You'll get a kind warning if your safe daily amount drops below this."
         initial={s.foodMinimum}
@@ -94,6 +98,7 @@ export function Settings({ data, today, onResult, onBack }: Props) {
       <AmountCard
         key={`buffer-${s.buffer}`}
         title="Buffer"
+        icon={<ShieldIcon />}
         label="Money kept aside for surprises"
         hint={`Suggested: one month of bills + 7 days of food = ${money(suggestedBuffer(data))}. It's kept out of your daily amount, and used in Late Money Mode.`}
         initial={s.buffer}
@@ -105,10 +110,14 @@ export function Settings({ data, today, onResult, onBack }: Props) {
       />
 
       <PeriodCard data={data} today={today} onSave={(makeItLast, msg) => saveSetting({ makeItLast }, msg)} />
+      </Group>
 
-      <MedicalCard data={data} today={today} onResult={onResult} onSaved={setNotice} />
+      <Group title="Health">
+        <MedicalCard data={data} today={today} onResult={onResult} onSaved={setNotice} />
+      </Group>
 
-      <Card title="Backup">
+      <Group title="This device">
+      <Card title="Backup" icon={<SaveIcon />}>
         <p className="text-muted">
           Your data lives only on this device. Save a backup file now and then, and to move to a new phone.
         </p>
@@ -144,7 +153,7 @@ export function Settings({ data, today, onResult, onBack }: Props) {
         />
       </Card>
 
-      <Card title="Start over">
+      <Card title="Start over" icon={<RestartIcon />}>
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={() => setConfirm({ kind: 'demo' })}>
             Load demo data
@@ -154,6 +163,8 @@ export function Settings({ data, today, onResult, onBack }: Props) {
           </Button>
         </div>
       </Card>
+
+      </Group>
 
       <p className="pb-4 text-center text-sm text-muted">MakeItLast · works offline · no account · MIT license</p>
 
@@ -196,10 +207,25 @@ export function Settings({ data, today, onResult, onBack }: Props) {
   )
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
     <section className="space-y-4 card p-5">
-      <h3 className="text-lg font-bold">{title}</h3>
+      <h3 className="flex items-center gap-3 text-lg font-semibold">
+        <span aria-hidden="true" className="pillow grid size-10 shrink-0 place-items-center rounded-full">
+          {icon}
+        </span>
+        {title}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
+/** A small heading over a group of settings. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="px-1 text-xs font-semibold tracking-[0.08em] text-muted uppercase">{title}</h2>
       {children}
     </section>
   )
@@ -207,6 +233,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 
 function AmountCard(props: {
   title: string
+  icon: ReactNode
   label: string
   hint: string
   initial: number
@@ -226,7 +253,7 @@ function AmountCard(props: {
     await props.onSave(amount)
   }
   return (
-    <Card title={props.title}>
+    <Card title={props.title} icon={props.icon}>
       <form className="space-y-3" onSubmit={submit}>
         <MoneyField label={props.label} value={text} onChange={setText} currency={props.currency} error={error} hint={props.hint} />
         <div className={props.suggestion !== undefined ? 'grid grid-cols-2 gap-3' : ''}>
@@ -250,7 +277,7 @@ function PeriodCard({ data, today, onSave }: { data: AppData; today: ISODate; on
   const [error, setError] = useState<string>()
   const income = nextIncomeDate(data.incomes)
   return (
-    <Card title="No fixed income date">
+    <Card title="No fixed income date" icon={<BillsIcon />}>
       <p className="text-muted">
         {income
           ? `You're expecting income on ${shortDate(income)}, so this isn't used right now.`
@@ -280,7 +307,7 @@ function MedicalCard({ data, today, onResult, onSaved }: { data: AppData; today:
   const [error, setError] = useState<string>()
   const money = (m: number) => formatMoney(m, data.settings.currency)
   return (
-    <Card title="Medical insurance">
+    <Card title="Medical insurance" icon={<CategoryIcon category="medicine" />}>
       <form
         className="space-y-4"
         onSubmit={async (e) => {

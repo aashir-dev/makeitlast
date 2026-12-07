@@ -77,6 +77,24 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Svg>
 )
+export const CoinsIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <ellipse cx="9" cy="7" rx="6" ry="3" />
+    <path d="M3 7v4c0 1.7 2.7 3 6 3M3 11v4c0 1.7 2.7 3 6 3" />
+    <ellipse cx="15" cy="13" rx="6" ry="3" />
+    <path d="M9 13v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4" />
+  </Svg>
+)
+export const SaveIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </Svg>
+)
+export const RestartIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" />
+  </Svg>
+)
 export const PlusIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 5v14M5 12h14" />
@@ -157,7 +175,7 @@ const PhoneIcon = (p: IconProps) => (
     <path d="M11 18h2" />
   </Svg>
 )
-const ShieldIcon = (p: IconProps) => (
+export const ShieldIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z" />
   </Svg>

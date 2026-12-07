@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ScreenHeader } from '../ui/ScreenHeader'
+import { HeroCard } from '../ui/HeroCard'
 import { saveBill, type Result } from '../data/db'
 import type { BillOccurrence } from '../lib/budget'
 import type { ISODate } from '../lib/dates'
@@ -38,33 +39,34 @@ export function LateMoney({ data, today, onResult, onBack }: Props) {
         </p>
       ) : (
         <>
-          <section className="rounded-[28px] bg-raised p-5">
-            <label htmlFor="late-weeks" className="font-medium">
-              What if it's <span className="font-bold">{weeks} {weeks === 1 ? 'week' : 'weeks'}</span> late?
-            </label>
-            <input
-              id="late-weeks"
-              type="range"
-              min={0}
-              max={LATE_WEEKS.length - 1}
-              step={1}
-              value={step}
-              onChange={(e) => {
-                setStep(Number(e.target.value))
-                setCopied('no')
-              }}
-              aria-valuetext={`${weeks} ${weeks === 1 ? 'week' : 'weeks'} late`}
-              className="mt-4 h-11 w-full accent-accent"
-            />
-            <div className="flex justify-between text-sm text-muted" aria-hidden>
-              {LATE_WEEKS.map((w) => (
-                <span key={w}>{w} wk</span>
+          <HeroCard label="Survival budget" amount={money(plan.survivalDaily)}>
+            a day for {plan.days} days if it's {weeks} {weeks === 1 ? 'week' : 'weeks'} late, paying only must-pay bills
+          </HeroCard>
+
+          <section className="card p-4">
+            <h3 id="late-weeks" className="px-1 font-semibold">
+              What if it's late by…
+            </h3>
+            <div role="radiogroup" aria-labelledby="late-weeks" className="mt-3 flex gap-2 rounded-full bg-field p-1.5">
+              {LATE_WEEKS.map((w, i) => (
+                <button
+                  key={w}
+                  type="button"
+                  role="radio"
+                  aria-checked={step === i}
+                  onClick={() => {
+                    setStep(i)
+                    setCopied('no')
+                  }}
+                  className={`h-11 flex-1 rounded-full text-[15px] font-medium transition active:scale-95 ${step === i ? 'pillow-go' : 'text-muted'}`}
+                >
+                  {w} {w === 1 ? 'week' : 'weeks'}
+                </button>
               ))}
             </div>
-            <p className="mt-3 text-muted">
+            <p className="mt-3 px-1 text-sm text-muted">
               Expected {shortDate(plan.expectedOn)} → would arrive around{' '}
-              <span className="font-semibold text-ink">{shortDate(plan.arrivesOn)}</span>. That's{' '}
-              {plan.days} days to cover.
+              <span className="font-semibold text-ink">{shortDate(plan.arrivesOn)}</span>. That's {plan.days} days to cover.
             </p>
           </section>
 
@@ -124,17 +126,13 @@ export function LateMoney({ data, today, onResult, onBack }: Props) {
 function Survival({ plan, money }: { plan: LatePlan; money: (m: number) => string }) {
   const belowFood = plan.foodMinimum > 0 && plan.survivalDaily < plan.foodMinimum
   return (
-    <section aria-labelledby="survival" className="card p-5">
-      <h3 id="survival" className="text-base font-medium text-muted">
-        Survival daily budget
-      </h3>
-      <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums">{money(plan.survivalDaily)}</p>
-      <p className="mt-2 text-muted">
-        a day for {plan.days} days, after paying only the must-pay bills.
-        {plan.canWaitTotal > 0 && <> If you pay the others too: {money(plan.dailyIfAllPaid)} a day.</>}
-      </p>
-
-      <ul className="mt-4 space-y-2 border-t border-line pt-4">
+    <section aria-label="What this means" className="card p-5">
+      <ul className="space-y-2">
+        {plan.canWaitTotal > 0 && (
+          <li>
+            If you pay the bills that can wait too: <span className="font-semibold tabular-nums">{money(plan.dailyIfAllPaid)}</span> a day.
+          </li>
+        )}
         <li>
           {plan.runsOutOn ? (
             <>
@@ -198,9 +196,9 @@ function Group({ title, total, hint, items, unsureIds, money, action, onMove }: 
   // A repeating bill may appear more than once; offer to move it only on its first row.
   const seen = new Set<string>()
   return (
-    <div>
+    <div className="card p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-lg font-bold">{title}</h3>
+        <h3 className="text-lg font-semibold">{title}</h3>
         <span className="font-semibold tabular-nums">{money(total)}</span>
       </div>
       <p className="text-sm text-muted">{hint}</p>
@@ -220,7 +218,7 @@ function Group({ title, total, hint, items, unsureIds, money, action, onMove }: 
                   </span>
                 </span>
                 {first && (
-                  <button type="button" onClick={() => onMove(b.billId)} className="shrink-0 rounded-xl bg-raised px-3 py-2 text-sm font-medium" aria-label={`Move ${b.name} to ${action}`}>
+                  <button type="button" onClick={() => onMove(b.billId)} className="pillow shrink-0 rounded-full px-3.5 py-2 text-sm font-medium active:scale-95" aria-label={`Move ${b.name} to ${action}`}>
                     → {action}
                   </button>
                 )}
