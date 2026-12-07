@@ -184,7 +184,7 @@ function BillRow({ bill, today, money, onPay, onEdit }: { bill: Bill; today: ISO
     <li className="flex items-center gap-3 border-t border-line py-3.5 first:border-t-0">
       <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Edit ${bill.name}`}>
         <span aria-hidden="true" className="pillow grid size-11 shrink-0 place-items-center rounded-full">
-          <BillIcon name={bill.name} />
+          <BillIcon name={bill.name} className="size-7" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-3">

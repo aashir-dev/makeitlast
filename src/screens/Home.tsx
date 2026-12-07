@@ -185,8 +185,8 @@ function LeftAfterBills({ budget, money, unsureIds }: { budget: BudgetResult; mo
               key={`${t.billId}-${t.dueDate}`}
               className="flex items-center gap-3 border-t border-line py-3 tabular-nums"
             >
-              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised">
-                <BillIcon name={t.name} className="size-[18px]" />
+              <span aria-hidden="true" className="pillow grid size-10 shrink-0 place-items-center rounded-full">
+                <BillIcon name={t.name} className="size-6" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{t.name}</p>

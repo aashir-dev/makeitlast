@@ -41,9 +41,6 @@ interface Props {
   children?: ReactNode
 }
 
-/** Soft colours for the quick-spend circles, in order; dark icons on top. */
-const CIRCLE_COLORS = ['#b8ecc9', '#e3d4ff', '#ffd0dc', '#cfe6ff', '#ffe3b8', '#c9f0ec', '#f2d6ff']
-
 /**
  * Quick buttons ("tap, confirm") that sit on the hero's bottom edge, recent
  * spending, and Today's bottom row: Bills, Insights, Got money and Spent.
@@ -98,7 +95,7 @@ export function QuickSpend({ data, today, onResult, onOpenBills, onOpenInsights,
         </h2>
 
         <div className="grid grid-cols-4 gap-x-1 gap-y-4 px-1">
-          {data.settings.quickButtons.map((b, i) => (
+          {data.settings.quickButtons.map((b) => (
             <button
               key={b.id}
               type="button"
@@ -106,11 +103,8 @@ export function QuickSpend({ data, today, onResult, onOpenBills, onOpenInsights,
               aria-label={`${b.label}, ${money(b.amount)}`}
               className="group flex min-w-0 flex-col items-center gap-1.5"
             >
-              <span
-                style={{ background: CIRCLE_COLORS[i % CIRCLE_COLORS.length] }}
-                className="grid size-16 place-items-center rounded-full text-page shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_4px_var(--page),0_10px_20px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75"
-              >
-                <CategoryIcon category={b.category} className="size-6" />
+              <span className="pillow grid size-16 place-items-center rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_0_0_4px_var(--page),0_10px_20px_rgb(0_0_0/0.45)] transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75">
+                <CategoryIcon category={b.category} className="size-9" />
               </span>
               <span className="w-full truncate text-center text-[13px] font-medium">{b.label}</span>
               <span className="-mt-1.5 text-xs text-muted tabular-nums">{money(b.amount)}</span>
@@ -256,8 +250,8 @@ function RecentSpending({ data, money, onEdit }: { data: AppData; money: (m: num
         {recent.map((e) => (
           <li key={e.id} className="border-t border-line first:border-t-0">
             <button type="button" onClick={() => onEdit(e)} className="flex w-full items-center gap-3 py-3 text-left">
-              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-raised">
-                <CategoryIcon category={e.category} className="size-[18px]" />
+              <span aria-hidden="true" className="pillow grid size-10 shrink-0 place-items-center rounded-full">
+                <CategoryIcon category={e.category} className="size-6" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{e.note || categoryLabel(e.category)}</span>

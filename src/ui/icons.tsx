@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import type { ExpenseCategory } from '../lib/model'
+import { ObjectIcon, type ObjectKind } from './ObjectIcon'
 
 type IconProps = { className?: string }
 
@@ -117,90 +118,29 @@ export const CalendarDownIcon = (p: IconProps) => (
   </Svg>
 )
 
-const FoodIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M4 11h16M5 11a7 7 0 0 0 14 0M9 4v3M12 3v4M15 4v3" />
-  </Svg>
-)
-const GroceriesIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8zM9 8V6a3 3 0 0 1 6 0v2" />
-  </Svg>
-)
-const TransportIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <rect x="6" y="3" width="12" height="14" rx="3" />
-    <path d="M6 11h12M9 20l-1 1.5M15 20l1 1.5" />
-  </Svg>
-)
-const MedicineIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <rect x="4" y="4" width="16" height="16" rx="4" />
-    <path d="M12 8v8M8 12h8" />
-  </Svg>
-)
-const ReceiptIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6" />
-  </Svg>
-)
-const DotsIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <circle cx="6" cy="12" r="1" />
-    <circle cx="12" cy="12" r="1" />
-    <circle cx="18" cy="12" r="1" />
-  </Svg>
-)
 
 export function CategoryIcon({ category, className }: { category: ExpenseCategory; className?: string }) {
-  const Icon = {
-    food: FoodIcon,
-    groceries: GroceriesIcon,
-    transport: TransportIcon,
-    medicine: MedicineIcon,
-    bills: ReceiptIcon,
-    other: DotsIcon,
-  }[category]
-  return <Icon className={className} />
+  return <ObjectIcon kind={category} className={className} />
 }
 
-const HomeIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M3 11l9-7 9 7M5 10v10h14V10" />
-  </Svg>
-)
-const PhoneIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <rect x="7" y="2" width="10" height="20" rx="2.5" />
-    <path d="M11 18h2" />
-  </Svg>
-)
 export const ShieldIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z" />
   </Svg>
 )
-const BoltIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-  </Svg>
-)
 
-/** An icon guessed from a bill's name (Dorm → house, Metro → tram, …). */
+/** An icon guessed from a bill's name (Dorm → house, Metro → train, …). */
 export function BillIcon({ name, className }: { name: string; className?: string }) {
+  return <ObjectIcon kind={billKind(name)} className={className} />
+}
+
+function billKind(name: string): ObjectKind {
   const n = name.toLowerCase()
-  const Icon = /dorm|rent|hostel|room|flat|apartment|общежит|аренд/.test(n)
-    ? HomeIcon
-    : /metro|bus|tram|train|transport|travel|taxi|проезд|метро/.test(n)
-      ? TransportIcon
-      : /mobile|phone|sim|связь|телефон/.test(n)
-        ? PhoneIcon
-        : /vpn|internet|wifi|wi-fi|интернет/.test(n)
-          ? ShieldIcon
-          : /medical|insurance|doctor|health|страх/.test(n)
-            ? MedicineIcon
-            : /electric|water|gas|utilit/.test(n)
-              ? BoltIcon
-              : ReceiptIcon
-  return <Icon className={className} />
+  if (/dorm|rent|hostel|room|flat|apartment|общежит|аренд/.test(n)) return 'home'
+  if (/metro|bus|tram|train|transport|travel|taxi|проезд|метро/.test(n)) return 'transport'
+  if (/mobile|phone|sim|связь|телефон/.test(n)) return 'phone'
+  if (/vpn|internet|wifi|wi-fi|интернет/.test(n)) return 'shield'
+  if (/medical|insurance|doctor|health|страх/.test(n)) return 'medicine'
+  if (/electric|water|gas|utilit/.test(n)) return 'bolt'
+  return 'bills'
 }
