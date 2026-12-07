@@ -1,10 +1,14 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from 'motion/react'
 
 /**
  * A bottom sheet built on the native <dialog>: focus is trapped inside, Escape
  * closes it, and screen readers announce it as a dialog. It springs up from the
  * bottom, and can be dragged down by its top bar to close.
+ *
+ * On phones: it opens at the top of the form without popping up the keyboard,
+ * the page behind it doesn't scroll, and it sits above the on-screen keyboard
+ * with the field being typed in kept in view.
  */
 export function Sheet({
   open,
@@ -18,6 +22,8 @@ export function Sheet({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const keyboard = useKeyboardInset(open)
   const y = useMotionValue(0)
   const drag = useDragControls()
   const still = useReducedMotion()
@@ -32,11 +38,33 @@ export function Sheet({
         y.set(window.innerHeight)
         animate(y, 0, { type: 'spring', stiffness: 380, damping: 38, mass: 0.9 })
       }
-      // showModal focuses the first button (Close); start in the first field instead.
-      dialog.querySelector<HTMLElement>('input, select, textarea')?.focus()
+      panel.current?.scrollTo(0, 0)
+      // On a computer, start in the first field. On a phone, wait for a tap: focusing
+      // here would open the keyboard and scroll the half-open sheet to the wrong place.
+      const field = dialog.querySelector<HTMLElement>('input, select, textarea')
+      if (field && window.matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true })
+      else dialog.focus({ preventScroll: true })
     }
     if (!open && dialog.open) dialog.close()
   }, [open, still, y])
+
+  // Keep the page behind the sheet still, so it can't scroll away under the keyboard.
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    const before = root.style.overflow
+    root.style.overflow = 'hidden'
+    return () => {
+      root.style.overflow = before
+    }
+  }, [open])
+
+  // When the keyboard opens, bring the field being typed in back into view inside the sheet.
+  const onFocus = (e: FocusEvent) => {
+    const field = e.target as HTMLElement
+    if (!field.matches('input, select, textarea')) return
+    window.setTimeout(() => field.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }), 300)
+  }
 
   const onDragEnd = (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
     if (info.offset.y > 110 || info.velocity.y > 600) {
@@ -52,11 +80,15 @@ export function Sheet({
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="sheet-title"
-      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md"
+      tabIndex={-1}
+      style={{ marginBottom: keyboard.inset }}
+      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 outline-none backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md"
     >
       {open && (
         <motion.div
-          style={{ y }}
+          ref={panel}
+          onFocus={onFocus}
+          style={{ y, maxHeight: keyboard.height ? keyboard.height * 0.92 : undefined }}
           drag="y"
           dragListener={false}
           dragControls={drag}
@@ -87,4 +119,29 @@ export function Sheet({
       )}
     </dialog>
   )
+}
+
+/**
+ * How much of the screen the on-screen keyboard covers, from the visual viewport
+ * (iPhone Safari keeps the page size and overlays the keyboard). Zero on computers.
+ */
+function useKeyboardInset(active: boolean): { inset: number; height: number | null } {
+  const [state, setState] = useState<{ inset: number; height: number | null }>({ inset: 0, height: null })
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!active || !vv) return
+    const update = () => {
+      const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+      setState(inset > 0 ? { inset, height: vv.height } : { inset: 0, height: null })
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+      setState({ inset: 0, height: null })
+    }
+  }, [active])
+  return state
 }
