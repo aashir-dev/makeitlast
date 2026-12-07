@@ -5,10 +5,12 @@ import { animate, useReducedMotion } from 'motion/react'
  * An amount that counts to its new value when it changes (e.g. "left today"
  * after logging spending). Counts in whole minor units, so it never shows
  * a float; jumps straight there when the device asks for less motion.
+ * `start` counts up from that amount when it first appears (the balance after
+ * adding money); `duration` is in seconds.
  */
-export function CountingMoney({ value, format }: { value: number; format: (minor: number) => string }) {
-  const [shown, setShown] = useState(value)
-  const from = useRef(value)
+export function CountingMoney({ value, format, start, duration = 0.3 }: { value: number; format: (minor: number) => string; start?: number; duration?: number }) {
+  const [shown, setShown] = useState(start ?? value)
+  const from = useRef(start ?? value)
   const still = useReducedMotion()
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export function CountingMoney({ value, format }: { value: number; format: (minor
       return
     }
     const controls = animate(from.current, value, {
-      duration: 0.3,
+      duration,
       ease: 'easeOut',
       onUpdate: (v) => {
         from.current = Math.round(v)
@@ -26,7 +28,7 @@ export function CountingMoney({ value, format }: { value: number; format: (minor
       },
     })
     return () => controls.stop()
-  }, [value, still])
+  }, [value, still, duration])
 
   return <>{format(shown)}</>
 }

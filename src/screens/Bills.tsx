@@ -24,9 +24,10 @@ interface BillsProps {
   data: AppData
   today: ISODate
   onResult: (r: Result<unknown>) => void
+  onBack: () => void
 }
 
-export function Bills({ data, today, onResult }: BillsProps) {
+export function Bills({ data, today, onResult, onBack }: BillsProps) {
   const [open, setOpen] = useState<Open>({ kind: 'none' })
   const close = () => setOpen({ kind: 'none' })
   const currency = data.settings.currency
@@ -47,6 +48,7 @@ export function Bills({ data, today, onResult }: BillsProps) {
   return (
     <div className="space-y-6">
       <ScreenHeader
+        onBack={onBack}
         title="Bills"
         action={
           <Button onClick={() => setOpen({ kind: 'add' })} className="flex items-center gap-1.5 pl-4">

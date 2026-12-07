@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { deleteExpense, saveExpense, saveSettings, type Result } from '../data/db'
 import type { ISODate } from '../lib/dates'
@@ -20,7 +20,7 @@ import { formatMoney, formatNumber, parseMoney } from '../lib/money'
 import { shortDate } from '../lib/reminders'
 import { Button, DateField, MoneyField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
-import { CategoryIcon, PlusIcon } from '../ui/icons'
+import { ArrowDownIcon, ArrowUpIcon, BillsIcon, CategoryIcon, InsightsIcon, PlusIcon } from '../ui/icons'
 
 type Open =
   | { kind: 'none' }
@@ -32,10 +32,21 @@ interface Props {
   data: AppData
   today: ISODate
   onResult: (r: Result<unknown>) => void
+  onOpenBills: () => void
+  onOpenInsights: () => void
+  onGotMoney: () => void
+  /** Shown between the quick buttons and recent spending (banners, bills). */
+  children?: ReactNode
 }
 
-/** Quick buttons ("tap, confirm") and the optional full form. Shown on Today. */
-export function QuickSpend({ data, today, onResult }: Props) {
+/** Soft colours for the quick-spend circles, in order; dark icons on top. */
+const CIRCLE_COLORS = ['#b8ecc9', '#e3d4ff', '#ffd0dc', '#cfe6ff', '#ffe3b8', '#c9f0ec', '#f2d6ff']
+
+/**
+ * Quick buttons ("tap, confirm") that sit on the hero's bottom edge, recent
+ * spending, and Today's bottom row: Bills, Insights, Got money and Spent.
+ */
+export function QuickSpend({ data, today, onResult, onOpenBills, onOpenInsights, onGotMoney, children }: Props) {
   const [open, setOpen] = useState<Open>({ kind: 'none' })
   const [undo, setUndo] = useState<Expense | null>(null)
   // "−250 ₽" floats up from the buttons after spending is added.
@@ -62,9 +73,9 @@ export function QuickSpend({ data, today, onResult }: Props) {
   }
 
   return (
-    <section aria-labelledby="spent" className="space-y-4">
-      <div className="card relative px-4 pt-4 pb-5">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-14 z-10 flex justify-center">
+    <section aria-labelledby="spent" className="relative -mt-[60px] space-y-5">
+      <div className="relative">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center">
           <AnimatePresence>
             {floats.map((f) => (
               <motion.span
@@ -73,23 +84,18 @@ export function QuickSpend({ data, today, onResult }: Props) {
                 animate={{ opacity: [0, 1, 1, 0], y: -44, scale: 1 }}
                 transition={{ duration: 0.9, ease: 'easeOut', times: [0, 0.15, 0.6, 1] }}
                 onAnimationComplete={() => setFloats((all) => all.filter((x) => x.id !== f.id))}
-                className="absolute rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-page shadow-lg tabular-nums"
+                className="absolute rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-page shadow-lg tabular-nums"
               >
                 {f.text}
               </motion.span>
             ))}
           </AnimatePresence>
         </div>
-        <div className="flex items-baseline justify-between gap-3 px-1.5 pb-4">
-          <h2 id="spent" className="font-bold">
-            Spent something?
-          </h2>
-          <button type="button" className="text-sm font-bold text-link" onClick={() => setOpen({ kind: 'buttons' })}>
-            Edit
-          </button>
-        </div>
+        <h2 id="spent" className="sr-only">
+          Spent something?
+        </h2>
 
-        <div className="grid grid-cols-4 gap-x-1 gap-y-4">
+        <div className="grid grid-cols-4 gap-x-1 gap-y-4 px-1">
           {data.settings.quickButtons.map((b, i) => (
             <button
               key={b.id}
@@ -99,22 +105,26 @@ export function QuickSpend({ data, today, onResult }: Props) {
               className="group flex min-w-0 flex-col items-center gap-1.5"
             >
               <span
-                className={`grid size-[60px] place-items-center rounded-full transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75 ${
-                  i === 0 ? 'bg-accent text-on-accent shadow-lg shadow-accent/35' : 'bg-raised text-ink'
-                }`}
+                style={{ background: CIRCLE_COLORS[i % CIRCLE_COLORS.length] }}
+                className="grid size-16 place-items-center rounded-full text-page shadow-[inset_0_2px_0_rgb(255_255_255/0.7),0_0_0_4px_var(--page),0_10px_20px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75"
               >
                 <CategoryIcon category={b.category} className="size-6" />
               </span>
-              <span className="w-full truncate text-center text-[13px] font-semibold">{b.label}</span>
+              <span className="w-full truncate text-center text-[13px] font-medium">{b.label}</span>
               <span className="-mt-1.5 text-xs text-muted tabular-nums">{money(b.amount)}</span>
             </button>
           ))}
           <button type="button" onClick={() => setOpen({ kind: 'full' })} className="group flex flex-col items-center gap-1.5">
-            <span className="grid size-[60px] place-items-center rounded-full border border-dashed border-line-strong text-ink transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75">
+            <span className="pillow grid size-16 place-items-center rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_0_0_4px_var(--page)] transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-[0.86] group-active:duration-75">
               <PlusIcon className="size-6" />
             </span>
-            <span className="text-[13px] font-semibold">Other</span>
+            <span className="text-[13px] font-medium">Other</span>
             <span className="-mt-1.5 text-xs text-muted">Any</span>
+          </button>
+        </div>
+        <div className="mt-2 flex justify-end">
+          <button type="button" className="px-2 py-1 text-sm font-medium text-muted underline underline-offset-2" onClick={() => setOpen({ kind: 'buttons' })}>
+            Edit buttons
           </button>
         </div>
       </div>
@@ -146,7 +156,27 @@ export function QuickSpend({ data, today, onResult }: Props) {
         )}
       </AnimatePresence>
 
+      {children}
+
       <RecentSpending data={data} money={money} onEdit={(expense) => setOpen({ kind: 'full', expense })} />
+
+      {/* Today's bottom row, always in thumb reach. */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-page from-60% to-transparent px-4 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-md items-center gap-2">
+          <button type="button" onClick={onOpenBills} aria-label="Bills" className="pillow grid size-[58px] shrink-0 place-items-center rounded-full active:scale-95">
+            <BillsIcon className="size-[22px]" />
+          </button>
+          <button type="button" onClick={onOpenInsights} aria-label="Insights" className="pillow grid size-[58px] shrink-0 place-items-center rounded-full active:scale-95">
+            <InsightsIcon className="size-[22px]" />
+          </button>
+          <button type="button" onClick={onGotMoney} className="pillow flex h-[58px] min-w-0 flex-[1.2] items-center justify-center gap-1.5 rounded-full text-[clamp(14px,4.2vw,17px)] font-medium whitespace-nowrap active:scale-[0.97]">
+            Got money <ArrowDownIcon className="size-[18px] shrink-0" />
+          </button>
+          <button type="button" onClick={() => setOpen({ kind: 'full' })} className="pillow-go flex h-[58px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-[clamp(14px,4.2vw,17px)] font-semibold whitespace-nowrap active:scale-[0.97]">
+            Spent <ArrowUpIcon className="size-[18px] shrink-0" />
+          </button>
+        </div>
+      </nav>
 
       <Sheet open={open.kind === 'quick'} title={open.kind === 'quick' ? open.button.label : ''} onClose={close}>
         {open.kind === 'quick' && (

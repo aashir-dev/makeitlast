@@ -7,7 +7,9 @@ import {
   goalProgress,
   incomeFromDraft,
   moveGoalMoney,
+  receivedToday,
   sourceLabel,
+  suggestedIncome,
   type IncomeDraft,
 } from './moneyForms'
 
@@ -99,5 +101,42 @@ describe('goals', () => {
     expect(goalProgress(laptop)).toBe(20)
     expect(goalProgress({ ...laptop, saved: 9_000_000 })).toBe(100)
     expect(goalProgress({ ...laptop, target: 0 })).toBe(0)
+  })
+})
+
+describe('suggestedIncome', () => {
+  const income = (id: string, date: string, status: Income['status'] = 'expected'): Income => ({
+    id,
+    source: 'stipend',
+    name: 'Stipend',
+    amount: 1_500_000,
+    date,
+    status,
+    repeat: { kind: 'monthly' },
+  })
+  const today = '2026-12-08'
+
+  it('offers expected money due within 3 days', () => {
+    expect(suggestedIncome([income('a', '2026-12-11')], today)?.id).toBe('a')
+  })
+  it('offers late money, earliest first', () => {
+    expect(suggestedIncome([income('soon', '2026-12-09'), income('late', '2026-12-01')], today)?.id).toBe('late')
+  })
+  it('ignores money further away and money already received', () => {
+    expect(suggestedIncome([income('far', '2026-12-12'), income('got', '2026-12-08', 'received')], today)).toBeNull()
+  })
+})
+
+describe('receivedToday', () => {
+  it('is a one-time received income dated today, named after its source', () => {
+    expect(receivedToday('parents', 500_000, 'x', '2026-12-08')).toEqual({
+      id: 'x',
+      source: 'parents',
+      name: 'Parents / family',
+      amount: 500_000,
+      date: '2026-12-08',
+      status: 'received',
+      repeat: { kind: 'once' },
+    })
   })
 })

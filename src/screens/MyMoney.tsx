@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { addIncome, deleteGoal, deleteIncome, receiveIncome, saveGoal, saveIncome, type Result } from '../data/db'
+import { addIncome, deleteGoal, deleteIncome, saveGoal, saveIncome, type Result } from '../data/db'
 import { calculateBudget } from '../lib/budget'
 import { daysBetween, type ISODate } from '../lib/dates'
 import { newId, toBudgetInput, type AppData, type Goal, type Income } from '../lib/model'
-import { formatMoney, parseMoney } from '../lib/money'
+import { formatMoney } from '../lib/money'
 import {
   amountText,
   draftFromIncome,
@@ -22,6 +22,8 @@ import { repeatText, shortDate } from '../lib/reminders'
 import { Button, DateField, MoneyField, NumberField, SelectField, TextField } from '../ui/fields'
 import { Sheet } from '../ui/Sheet'
 import { ScreenHeader } from '../ui/ScreenHeader'
+import { GotMoneySheet } from './GotMoney'
+import { SettingsIcon } from '../ui/icons'
 
 type Open =
   | { kind: 'none' }
@@ -35,9 +37,11 @@ interface Props {
   data: AppData
   today: ISODate
   onResult: (r: Result<unknown>) => void
+  onBack: () => void
+  onOpenSettings: () => void
 }
 
-export function MyMoney({ data, today, onResult }: Props) {
+export function MyMoney({ data, today, onResult, onBack, onOpenSettings }: Props) {
   const [open, setOpen] = useState<Open>({ kind: 'none' })
   const close = () => setOpen({ kind: 'none' })
   const currency = data.settings.currency
@@ -60,7 +64,15 @@ export function MyMoney({ data, today, onResult }: Props) {
 
   return (
     <div className="space-y-8">
-      <ScreenHeader title="My money" />
+      <ScreenHeader
+        title="My money"
+        onBack={onBack}
+        action={
+          <button type="button" onClick={onOpenSettings} aria-label="Settings" className="pillow grid size-11 shrink-0 place-items-center rounded-full active:scale-95">
+            <SettingsIcon />
+          </button>
+        }
+      />
 
       <section className="relative overflow-hidden rounded-[28px] bg-night p-6 text-milk">
         <div aria-hidden="true" className="night-glow pointer-events-none absolute -inset-x-16 -top-32 h-80" />
@@ -204,16 +216,8 @@ export function MyMoney({ data, today, onResult }: Props) {
         )}
       </Sheet>
 
-      <Sheet open={open.kind === 'receive'} title={open.kind === 'receive' ? `${open.income.name} arrived` : ''} onClose={close}>
-        {open.kind === 'receive' && (
-          <ReceiveForm
-            income={open.income}
-            currency={currency}
-            onCancel={close}
-            onReceive={(amount) => save(receiveIncome(open.income.id, amount, today))}
-          />
-        )}
-      </Sheet>
+      {/* "It arrived" opens the same Got money sheet as Today, filled in. */}
+      <GotMoneySheet open={open.kind === 'receive'} onClose={close} data={data} today={today} onResult={onResult} receive={open.kind === 'receive' ? open.income : null} />
 
       <Sheet open={open.kind === 'goal'} title={open.kind === 'goal' && open.goal ? 'Edit goal' : 'New savings goal'} onClose={close}>
         {open.kind === 'goal' && (
@@ -330,28 +334,6 @@ function IncomeForm({ initial, currency, onSave, onCancel, onDelete }: {
         <p className="text-sm text-muted">The next payment will be added as expected.</p>
       )}
       <FormButtons onCancel={onCancel} submit="Save" onDelete={onDelete} deleteLabel="Delete this income" />
-    </form>
-  )
-}
-
-function ReceiveForm({ income, currency, onReceive, onCancel }: { income: Income; currency: string; onReceive: (amount: number) => Promise<void>; onCancel: () => void }) {
-  const [text, setText] = useState(amountText(income.amount))
-  const [error, setError] = useState<string>()
-  return (
-    <form
-      className="space-y-4"
-      onSubmit={async (e) => {
-        e.preventDefault()
-        const amount = parseMoney(text)
-        if (amount === null || amount === 0) return setError('Enter the amount that arrived.')
-        await onReceive(amount)
-      }}
-    >
-      <MoneyField label="Amount that arrived" value={text} onChange={setText} currency={currency} error={error} hint="Change it if you got a different amount." />
-      {income.repeat.kind !== 'once' && (
-        <p className="text-muted">The next one will be added as expected ({repeatText(income.repeat).toLowerCase()}).</p>
-      )}
-      <FormButtons onCancel={onCancel} submit="Add to my money" />
     </form>
   )
 }

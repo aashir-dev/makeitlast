@@ -145,37 +145,38 @@ only; in the app every amount is entered and edited by the user:
 10. PWA + GitHub Pages deploy + README with screenshots.
 
 ## Design
-Mobile-first, one-hand use, large numbers, high contrast, light and dark mode.
+Mobile-first, one-hand use, large numbers, high contrast. Dark only for now.
 Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 
-### Current look: "cat buddy" (replaced coffee house, chosen from six concepts)
-- Concepts canvas: https://claude.ai/artifact/PrMxy3RX4rxQ6Hpu7qKXfT (picked F · Cat buddy).
-- **Palette:** lilac `#B9A6FF` · night (ink) `#1B1530` · sun `#FFE66D` · blush `#FF9EC4` ·
-  milk `#F6F2FF`, plus haze `#C9C0EE` and dusk `#9C8FD8` for soft text on night cards.
-- **Sticker style:** cards are white with a 2px ink outline and a hard `4px 4px 0` ink shadow.
-- **Light:** lilac page, white cards, ink text. **Dark:** page `#14102A`, cards `#221B40`.
-- **Tap colour** (`accent`): ink with white text in light mode, sun with ink text in dark mode.
-  The selected tab pill and selected chart bar are sun yellow.
-- The Today hero is lilac in both modes; dark cards (`bg-night` with `night-glow`: Bills total,
-  Insights chart, My money, Setup) are ink in both. **Warnings use soft gold**, never red.
-- Big numbers dim the decimals. Font: **Fredoka**, stored in the app so it works offline.
-- **Layout:** top bar with a round Settings button (left) and a Late Money button (right).
-  Floating pill tab bar: **Today · Bills · Insights · Money**. Round quick-spend buttons.
-- **Icon:** the cat's head peeking out of its hole, on lilac.
-
-### Cat buddy (signature character)
-- `src/ui/CatBuddy.tsx`: a black cat in a shadow hole, drawn in SVG. Moods from
-  `catMood()` in `src/lib/mood.ts` (tested): **comfy** (leans out, paws on the rim),
-  **careful** (peeks, wide eyes; overspent today or under 1.5× food money a day),
-  **worried** (sinks low, ears out, sweat drop; income late, bills don't fit, below food
-  money or nothing to spend). Never cruel, never guilt.
-- A speech bubble above it says one kind sentence for the mood's reason.
-- It springs between moods, hops a little when money is spent, and blinks; all off under
-  reduced motion.
+### Current look: "green pillow" (version 3, from Aashir's own references)
+Replaced "cat buddy" after the first round of tester feedback ("make it less Claudy").
+- Mockups canvas: https://claude.ai/artifact/TZtYnMxXuSXtQFhhZawzoo (the green row is the pick).
+- **Dark only for now** (light mode may come back later). `dark:` classes always apply.
+- **Palette:** page `#0A0D0C` with a faint green glow at the top, panels `#141817`,
+  hero green gradient `#2FAE68 → #168A4D → #0D6B3A`, bright green `#3FCF80` for the main
+  action (near-black text on it), graphite `#26292B → #16181A` for round buttons.
+- **Surfaces look slightly puffy:** a light inner highlight on top, a soft shadow below.
+  CSS utilities in `src/index.css`: `hero`, `pillow` (graphite), `pillow-go` (green), `card`.
+- The old palette names (`lilac`, `night`, `sun`, `haze`, `dusk`) are kept and now point at
+  the green theme, so older screens follow it. **Warnings stay soft gold, never red.**
+- Font: **Inter**, stored in the app so it works offline. Big numbers dim the decimals.
+- **No tab bar (layout B).** Today's hero has round Settings (left) and My money (right)
+  buttons. The quick-spend circles sit half on the hero's bottom edge. A fixed bottom row
+  holds Bills and Insights (round icons), **Got money ↓** and **Spent ↑** (green).
+  Every other screen has a round Back button to Today.
+- **Got money** (`src/screens/GotMoney.tsx`) is the one place money is added: from Today and
+  from "It arrived" on My money (filled in; it marks the expected income received, never
+  adds it twice). Type the amount, pick where it came from, then **slide to add**
+  (`src/ui/SlideToConfirm.tsx`, on the Radix slider; letting go early springs back). The
+  balance then counts up. Expected money that is late or due within 3 days is offered first.
+- shadcn/ui is set up (`components.json`, `src/components/ui/`); its colour names point at
+  this theme. In shadcn, `muted`/`accent` are backgrounds: use `text-muted-foreground`.
+- Still open: an avatar or character, chosen by Aashir from his own references.
+- `src/lib/mood.ts` (the old cat's moods) is kept, tested, for a future character.
 
 ### Insights tab (monthly analytics)
 - Rounded bar chart of the last 6 months (Monthly / Weekly toggle). Tapping a bar makes it
-  glow sun yellow and shows total spent, daily average and biggest category.
+  glow bright green and shows total spent, daily average and biggest category.
 - **Saved vs last month**, spending by category, "days within your safe amount" ring,
   bills vs everyday spending.
 - Pure functions in `src/lib/analytics.ts` with Vitest tests.
@@ -186,12 +187,13 @@ Calm tone: no guilt messages, no red everywhere. Warnings are clear and kind.
 ### Motion
 - Motion library (`motion`) for springs; plain CSS for simple fades. All under ~300 ms,
   all off under `prefers-reduced-motion`, nothing slows down two-tap spending.
-- Tab change: slide from the tapped tab's side + fade; the tab highlight pill glides.
+- Screen change: slides in from the right (Settings from the left) + fade.
 - Today scroll: the hero card shrinks into a slim sticky bar ("970 ₽ safe today").
 - Spending: buttons squish on press, "left today" counts down, a "−250 ₽" floats away.
 - Sheets spring up over a dimmed, blurred background; swipe down to close.
 - Insights bars grow from zero one by one; the selected glow and popup glide between bars.
 - The floating "−250 ₽" lasts ~0.9 s so it can be read; it never blocks the next tap.
+- Got money: the slide knob springs back if let go early; after adding, the balance counts up (~0.9 s).
 
 ### Version 2 build order
 1. Mockups on a design canvas (Today, Bills, Insights; dark and light; two fonts). User picks.

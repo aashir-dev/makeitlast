@@ -1,78 +1,60 @@
 @import 'tailwindcss';
-/* Fredoka ships inside the app (no Google request), so it works offline. */
-@import '@fontsource-variable/fredoka';
+/* Inter ships inside the app (no Google request), so it works offline. */
+@import '@fontsource-variable/inter';
 /* shadcn/ui: enter/exit animations and the data-state variants its components use. */
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
+/* The app is dark only for now, so dark: classes always apply. */
+@custom-variant dark (&:where(html, html *));
+
 /*
- * "Cat buddy" theme: a bright lilac page, white sticker cards with an ink
- * outline and a hard offset shadow, sunny yellow for the selected thing.
- * lilac #B9A6FF · night (ink) #1B1530 · sun #FFE66D · blush #FF9EC4 · milk #F6F2FF.
- * Semantic colors switch with light/dark mode: use bg-page, bg-card, bg-raised,
- * text-ink, text-muted, border-line, … The Today hero is lilac and the dark
- * cards (bg-night) are ink in both modes. Warnings are soft gold, never red.
+ * "Green pillow" theme (version 3): a near-black page, soft raised panels,
+ * a deep green hero card and bright green for the main action.
+ * Surfaces look slightly puffy: a light inner highlight on top, a soft shadow below.
+ * Warnings stay soft gold, never red. Dark only for now.
+ * Use the semantic names: bg-page, bg-card, bg-raised, text-ink, text-muted, …
  */
 :root {
-  color-scheme: light;
-  --page: #b9a6ff;
-  --card: #ffffff;
-  --raised: #eee9ff;
-  --field: #ffffff;
-  --line: rgb(27 21 48 / 0.12);
-  --line-strong: rgb(27 21 48 / 0.24);
-  --ink: #1b1530;
-  --muted: #463a78;
-  --link: #4b2fc2;
-  --good: #1f7a4d;
-  --warn-bg: #fff3c2;
-  --warn-line: #e9cf62;
-  --warn-ink: #5e4900;
-  --warn-chip: #ffe58a;
-  --card-border: #1b1530;
-  --card-shadow: 4px 4px 0 #1b1530;
-  --nav: #1b1530;
-  --accent: #1b1530;
-  --on-accent: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #14102a;
-    --card: #221b40;
-    --raised: #2e2654;
-    --field: #1a1535;
-    --line: rgb(246 242 255 / 0.1);
-    --line-strong: rgb(246 242 255 / 0.2);
-    --ink: #f6f2ff;
-    --muted: #c3b9ec;
-    --link: #cdbeff;
-    --good: #8fe3b5;
-    --warn-bg: rgb(255 230 109 / 0.12);
-    --warn-line: rgb(255 230 109 / 0.3);
-    --warn-ink: #ffe66d;
-    --warn-chip: rgb(255 230 109 / 0.22);
-    --card-border: #3a3170;
-    --card-shadow: 4px 4px 0 #0b0918;
-    --nav: #1b1530;
-    --accent: #ffe66d;
-    --on-accent: #1b1530;
-  }
+  color-scheme: dark;
+  --page: #0a0d0c;
+  --card: #141817;
+  --raised: #1f2422;
+  --field: #181c1b;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --ink: #f2f5f3;
+  --muted: #9fada6;
+  --link: #7ee2a8;
+  --good: #7ee2a8;
+  --warn-bg: rgb(255 214 102 / 0.1);
+  --warn-line: rgb(255 214 102 / 0.28);
+  --warn-ink: #ffd666;
+  --warn-chip: rgb(255 214 102 / 0.2);
+  --card-border: transparent;
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 24px rgb(0 0 0 / 0.35);
+  --nav: #141817;
+  /* The tap colour: bright green with near-black text. */
+  --accent: #3fcf80;
+  --on-accent: #03140a;
 }
 
 @theme {
-  --font-sans: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
-  /* The palette */
-  --color-lilac: #b9a6ff;
-  --color-night: #1b1530;
-  --color-night-raised: #2a2248;
-  --color-sun: #ffe66d;
-  --color-blush: #ff9ec4;
-  --color-milk: #f6f2ff;
-  /* Soft text on night cards */
-  --color-haze: #c9c0ee;
-  --color-dusk: #9c8fd8;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  /*
+   * The palette. The old names are kept so every screen picks up the new look:
+   * lilac = the green hero, night = a dark panel, sun = bright green (selected),
+   * milk = near-white text, haze/dusk = soft text on dark panels.
+   */
+  --color-lilac: #168a4d;
+  --color-night: #121615;
+  --color-night-raised: #1c211f;
+  --color-sun: #3fcf80;
+  --color-blush: #9be8bf;
+  --color-milk: #f2f5f3;
+  --color-haze: #b9c7c0;
+  --color-dusk: #7f8f87;
+  --color-graphite: #222628;
 }
 
 @theme inline {
@@ -134,22 +116,38 @@
 @utility card {
   border-radius: 26px;
   background: var(--card);
-  border: 2px solid var(--card-border);
   box-shadow: var(--card-shadow);
 }
 
-/* A soft lilac and blush glow on the dark night cards. */
+/* The green hero card: a soft glow from the top, puffy edges. */
+@utility hero {
+  border-radius: 36px;
+  color: #ffffff;
+  background: radial-gradient(90% 80% at 50% 0%, #2fae68 0%, #168a4d 45%, #0d6b3a 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.3), inset 0 -18px 40px rgb(0 30 12 / 0.35);
+}
+
+/* Round buttons and quiet pills: soft graphite that looks slightly raised. */
+@utility pillow {
+  color: #e6ebe8;
+  background: linear-gradient(180deg, #26292b 0%, #16181a 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 8px 18px rgb(0 0 0 / 0.45);
+}
+
+/* The main action: bright green with near-black text. */
+@utility pillow-go {
+  color: #03140a;
+  background: linear-gradient(180deg, #4fd68a 0%, #22b468 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.4), 0 10px 24px rgb(34 180 104 / 0.3);
+}
+
+/* A faint green glow behind the dark panels (charts, totals). */
 @utility night-glow {
-  background: radial-gradient(
-    60% 55% at 50% 35%,
-    rgb(185 166 255 / 0.45),
-    rgb(255 158 196 / 0.18) 55%,
-    rgb(27 21 48 / 0) 100%
-  );
+  background: radial-gradient(60% 55% at 50% 35%, rgb(63 207 128 / 0.22), rgb(63 207 128 / 0) 100%);
 }
 
 body {
-  background: var(--page);
+  background: radial-gradient(120% 60% at 30% 0%, #133524 0%, var(--page) 45%) no-repeat, var(--page);
   color: var(--ink);
   font-feature-settings: 'tnum' 1;
   -webkit-tap-highlight-color: transparent;

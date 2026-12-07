@@ -1,6 +1,6 @@
 /** Form state ↔ records for income and savings goals. */
 
-import type { ISODate } from './dates'
+import { daysBetween, type ISODate } from './dates'
 import type { Goal, Income, IncomeSource, Repeat } from './model'
 import { formatNumber, parseMoney } from './money'
 
@@ -121,4 +121,28 @@ export function moveGoalMoney(goal: Goal, amountText: string, direction: 'in' | 
 export function goalProgress(goal: Goal): number {
   if (goal.target <= 0) return 0
   return Math.min(100, Math.round((goal.saved / goal.target) * 100))
+}
+
+// ---- Got money -----------------------------------------------------------
+
+/** How many days ahead an expected payment is offered as "did it arrive?". */
+export const SUGGEST_DAYS_AHEAD = 3
+
+/**
+ * The expected income to ask about when money comes in: the earliest one that
+ * is late or due within SUGGEST_DAYS_AHEAD days. Null if none is close.
+ */
+export function suggestedIncome(incomes: Income[], today: ISODate): Income | null {
+  const soon = incomes
+    .filter((i) => i.status === 'expected' && daysBetween(today, i.date) <= SUGGEST_DAYS_AHEAD)
+    .sort((a, b) => a.date.localeCompare(b.date))
+  return soon[0] ?? null
+}
+
+/**
+ * Money that just came in and wasn't expected (or the student didn't pick the
+ * expected one): a one-time received income dated today, named after its source.
+ */
+export function receivedToday(source: IncomeSource, amount: number, id: string, today: ISODate): Income {
+  return { id, source, name: sourceLabel(source), amount, date: today, status: 'received', repeat: { kind: 'once' } }
 }

@@ -29,7 +29,7 @@ function defaultIndex(list: Period[], kind: PeriodKind): number {
   return list[last].days >= (kind === 'month' ? 7 : 2) || last === 0 ? last : last - 1
 }
 
-export function Insights({ data, today }: { data: AppData; today: ISODate }) {
+export function Insights({ data, today, onBack }: { data: AppData; today: ISODate; onBack: () => void }) {
   const [kind, setKind] = useState<PeriodKind>('month')
   const list = getPeriods(kind, data.expenses, today)
   const [picked, setPicked] = useState<number | null>(null)
@@ -45,7 +45,7 @@ export function Insights({ data, today }: { data: AppData; today: ISODate }) {
 
   return (
     <div className="space-y-4">
-      <ScreenHeader title="Insights" action={<span className="text-sm text-muted">Last 6 {kind === 'month' ? 'months' : 'weeks'}</span>} />
+      <ScreenHeader title="Insights" onBack={onBack} action={<span className="text-sm text-muted">Last 6 {kind === 'month' ? 'months' : 'weeks'}</span>} />
 
       <Chart list={list} index={index} kind={kind} money={money} onPick={setPicked} onKind={switchKind} />
 
@@ -140,7 +140,7 @@ function Chart({ list, index, kind, money, onPick, onKind }: {
                   animate={{ height: Math.max(6, Math.round((x.spent / max) * 118)) }}
                   transition={{ type: 'spring', stiffness: 260, damping: 26, delay: still ? 0 : i * 0.045 }}
                   className={`relative block w-full rounded-t-[14px] rounded-b-md transition-[box-shadow] duration-300 ${
-                    selected ? 'bg-linear-to-b from-sun to-[#ffc94a] shadow-[0_0_32px_rgba(255,230,109,0.45)]' : 'bg-linear-to-b from-[#3d3373] to-night-raised'
+                    selected ? 'bg-linear-to-b from-[#7ef0b0] to-sun shadow-[0_0_32px_rgba(63,207,128,0.45)]' : 'bg-linear-to-b from-[#2a302d] to-night-raised'
                   }`}
                 >
                   {selected && (
@@ -253,7 +253,7 @@ function Categories({ data, p, money }: { data: AppData; p: Period; money: (m: n
                   <span className="text-muted tabular-nums">{money(c.amount)}</span>
                 </p>
                 <div className="mt-1.5 h-2 rounded-full bg-raised">
-                  <div className={`h-2 rounded-full transition-[width] duration-500 ${i === 0 ? 'bg-accent' : 'bg-lilac dark:bg-dusk/50'}`} style={{ width: `${Math.max(3, Math.round((c.amount / top) * 100))}%` }} />
+                  <div className={`h-2 rounded-full transition-[width] duration-500 ${i === 0 ? 'bg-accent' : 'bg-dusk/50'}`} style={{ width: `${Math.max(3, Math.round((c.amount / top) * 100))}%` }} />
                 </div>
               </div>
             </li>
@@ -272,12 +272,12 @@ function BillsVsEveryday({ p, money }: { p: Period; money: (m: number) => string
     <section className="card p-5">
       <h3 className="font-bold">Bills vs everyday</h3>
       <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-        <div className="bg-lilac dark:bg-dusk/50" style={{ width: `${billsPct}%` }} />
+        <div className="bg-dusk/50" style={{ width: `${billsPct}%` }} />
         <div className="flex-1 bg-accent" />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
         <p>
-          <span className="mr-1.5 inline-block size-2.5 rounded-full bg-lilac dark:bg-dusk/50" aria-hidden="true" />
+          <span className="mr-1.5 inline-block size-2.5 rounded-full bg-dusk/50" aria-hidden="true" />
           Bills <span className="block font-bold tabular-nums">{money(p.bills)}</span>
         </p>
         <p>
